@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2026 Sempozyum Portal - Full Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-slate-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo, useRef } = React;
+
+      const mkIcon = (label) => (props) => (
+        <span className={props.className || ""} style={{ fontSize: (props.size || 12) * 0.75, lineHeight: 1 }}>
+          {label}
+        </span>
+      );
+
+      const FileSpreadsheet = mkIcon("▦");
+      const Trash2 = mkIcon("🗑");
+      const Users = mkIcon("👥");
+      const Building2 = mkIcon("🏢");
+      const Phone = mkIcon("☎");
+      const Calendar = mkIcon("📅");
+      const Search = mkIcon("⌕");
+      const Edit3 = mkIcon("✎");
+      const HistoryIcon = mkIcon("⟳");
+      const UserCheck = mkIcon("✓");
+      const Palette = mkIcon("🎨");
+      const ChevronDown = mkIcon("⌄");
+      const Box = mkIcon("◻");
+      const ChevronUp = mkIcon("⌃");
+      const Zap = mkIcon("⚡");
+      const Clock = mkIcon("◷");
+      const Layers = mkIcon("▤");
+      const Eye = mkIcon("◉");
+      const Sparkles = mkIcon("✦");
+      const RefreshCw = mkIcon("↻");
+      const PlusCircle = mkIcon("⊕");
+      const X = mkIcon("✕");
+      const ArrowUpCircle = mkIcon("↑");
+      const ListFilter = mkIcon("☰");
+      const CheckCircle2 = mkIcon("✔");
+      const ClipboardList = mkIcon("📋");
+
+      // ---- Local mock of Firebase ----
+      const STORAGE_KEY = "symposium_portal_records_v1";
+      const SCENARIO_SEED_KEY = "symposium_portal_scenario_seed_v1";
+      const BULK_200_SEED_KEY = "symposium_portal_bulk_200_seed_v1";
+      const loadInitialRecords = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      };
+      const persistRecords = (rows) => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+        } catch {}
+      };
+      const mockStore = { records: loadInitialRecords(), listeners: [] };
+      const ensureScenarioSeed = () => {
+        try {
+          if (localStorage.getItem(SCENARIO_SEED_KEY) === "1") return;
+          const baseMaterial = { backdrop: 1, banko: 1, tableSet: 1, extra: "" };
+          const mkTs = (iso) => new Date(iso).getTime();
+          const mkFmt = (iso) => new Intl.DateTimeFormat("tr-TR", {
+            day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+          }).format(new Date(iso));
+
+          const row1 = {
+            id: crypto.randomUUID(),
+            company: "Aselsan 361 (TEST)",
+            brandName: "Aselsan Endüstri",
+            contactPerson: "Deniz Aktaş",
+            phone: "05418535221",
+            email: "aselsan.test@firma.com",
+            consultant: "Ümmühan Kirman",
+            finalConsultant: "Ümmühan Kirman",
+            designMode: "same",
+            designerInfo: "creative-full",
+            specialRequests: "Köşe stant tercih edilir.",
+            symposia: { s1_status: "Katılıyor", s1: [{ name: "Proses Çözümleri", m2: "15m2", customM2: "", standNo: "D-11" }], s2: "Katılıyor", s3: "Katılmıyor", s4_status: "Katılıyor", s4: [{ name: "Bakım", m2: "12m2", customM2: "", standNo: "E-44" }], s5: "Katılıyor" },
+            m2Data: { s2: "9m2", s5: "9m2" },
+            customM2Data: {},
+            standNoData: { s2: "A-47", s5: "C-12" },
+            sponsorshipData: { s2: "Salon Sponsoru", s4: "Basın Duvarı", s5: "Çanta İçeriği" },
+            materialData: { ...baseMaterial, backdrop: 2, banko: 1, tableSet: 2, extra: "1 adet ekstra kiosk" },
+            totalParticipation: 4,
+            createdAt: mkTs("2026-02-18T10:12:00+03:00"),
+            updatedAt: mkTs("2026-02-24T18:03:00+03:00"),
+            timestamp: mkFmt("2026-02-18T10:12:00+03:00"),
+            lifecycleStatus: "Aktif",
+            isDeleted: false,
+            history: [
+              { type: "edit", date: mkFmt("2026-02-21T11:40:00+03:00"), updater: "Ceyda", updateNote: "Stant no güncellendi", autoSummary: [{ label: "ÇRL No", from: "A-46", to: "A-47" }], symposiumSummary: "ÇRL: Katılım", timestamp: mkTs("2026-02-21T11:40:00+03:00") },
+              { type: "edit", date: mkFmt("2026-02-24T18:03:00+03:00"), updater: "Ceyda", updateNote: "Sponsorluk eklendi", autoSummary: [{ label: "ÇRL Sponsorluk", from: "Boş", to: "Salon Sponsoru" }], symposiumSummary: "ÇRL: Katılım", timestamp: mkTs("2026-02-24T18:03:00+03:00") },
+            ],
+          };
+
+          const row2 = {
+            id: crypto.randomUUID(),
+            company: "Baykar 971 (TEST)",
+            brandName: "Baykar Teknik",
+            contactPerson: "Selin Kaya",
+            phone: "05968278486",
+            email: "baykar.test@firma.com",
+            consultant: "Taner Karadeniz",
+            finalConsultant: "Taner Karadeniz",
+            designMode: "different",
+            designerInfo: "firm",
+            specialRequests: "",
+            symposia: { s1_status: "Katılıyor", s1: [{ name: "Bakım", m2: "Özel Ölçü", customM2: "4x6m", standNo: "D-42" }], s2: "Katılıyor", s3: "Katılıyor", s4_status: "Katılıyor", s4: [{ name: "TPE, ATEX, TPÇS", m2: "12m2", customM2: "", standNo: "E-27" }], s5: "Katılıyor" },
+            m2Data: { s2: "9m2", s3: "9m2", s5: "9m2" },
+            customM2Data: {},
+            standNoData: { s2: "A-67", s3: "D-91", s5: "B-59" },
+            sponsorshipData: { s1: "Platin", s2: "Ana Sponsor", s3: "Yaka Kartı" },
+            materialData: { ...baseMaterial, extra: "Ek LED talebi" },
+            totalParticipation: 5,
+            createdAt: mkTs("2026-01-28T16:20:00+03:00"),
+            updatedAt: mkTs("2026-02-20T13:10:00+03:00"),
+            timestamp: mkFmt("2026-01-28T16:20:00+03:00"),
+            lifecycleStatus: "Yeniden Eklendi",
+            isDeleted: false,
+            history: [
+              { type: "delete", date: mkFmt("2026-02-02T09:45:00+03:00"), updater: "Ece", updateNote: "Geçici çıkarıldı.", autoSummary: [], symposiumSummary: "İST: Bakım", timestamp: mkTs("2026-02-02T09:45:00+03:00") },
+              { type: "restore", date: mkFmt("2026-02-05T14:22:00+03:00"), updater: "Ceyda", updateNote: "Aynı bilgilerle geri eklendi.", autoSummary: [], symposiumSummary: "İST: Bakım", timestamp: mkTs("2026-02-05T14:22:00+03:00") },
+            ],
+          };
+
+          const row3 = {
+            id: crypto.randomUUID(),
+            company: "Vestel 204 (TEST)",
+            brandName: "Vestel Pro",
+            contactPerson: "Ahmet Demir",
+            phone: "05332221100",
+            email: "vestel.test@firma.com",
+            consultant: "Eşref Yıldırım",
+            finalConsultant: "Eşref Yıldırım",
+            designMode: "unknown",
+            designerInfo: "unknown",
+            specialRequests: "Elektrik hattı gerekli.",
+            symposia: { s1_status: "Katılıyor", s1: [{ name: "Enerji Verimliliği", m2: "9m2", customM2: "", standNo: "B-33" }], s2: "Katılmıyor", s3: "Katılıyor", s4_status: "Katılmıyor", s4: [], s5: "Katılmıyor" },
+            m2Data: { s3: "12m2" },
+            customM2Data: {},
+            standNoData: { s3: "C-88" },
+            sponsorshipData: {},
+            materialData: { ...baseMaterial },
+            totalParticipation: 2,
+            createdAt: mkTs("2026-02-10T08:30:00+03:00"),
+            updatedAt: mkTs("2026-02-22T09:10:00+03:00"),
+            timestamp: mkFmt("2026-02-10T08:30:00+03:00"),
+            lifecycleStatus: "Silindi",
+            isDeleted: true,
+            deletedAt: mkTs("2026-02-22T09:10:00+03:00"),
+            history: [
+              { type: "delete", date: mkFmt("2026-02-22T09:10:00+03:00"), updater: "Taner", updateNote: "Firma çıkartıldı.", autoSummary: [], symposiumSummary: "AZE: Katılım", timestamp: mkTs("2026-02-22T09:10:00+03:00") },
+            ],
+          };
+
+          mockStore.records = [...mockStore.records, row1, row2, row3];
+          persistRecords(mockStore.records);
+          localStorage.setItem(SCENARIO_SEED_KEY, "1");
+        } catch {}
+      };
+      ensureScenarioSeed();
+      const ensureBulk200Seed = () => {
+        try {
+          if (localStorage.getItem(BULK_200_SEED_KEY) === "1") return;
+          const firms = ["Havelsan", "Aselsan", "Vestel", "Arçelik", "Şişecam", "Turkcell", "Roketsan", "Eti Gıda", "TUSAŞ", "Baykar", "Beko", "Ford Otosan", "Petkim", "Tekfen", "Borusan"];
+          const names = ["Ahmet Demir", "Selin Kaya", "Mert Yılmaz", "Buse Koç", "Caner Aras", "Deniz Aktaş", "Ece Çetin", "Barış Kaan", "Ceyda Aydın", "Yiğit Polat"];
+          const consultants = ["Eşref Yıldırım", "Taner Karadeniz", "Ümmühan Kirman"];
+          const standPrefixes = ["A-", "B-", "C-", "D-", "E-"];
+          const sponsorPool = ["", "Platin", "Altın", "Gümüş", "Ana Sponsor", "Yaka Kartı", "Salon Sponsoru"];
+          const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+          const chance = (p) => Math.random() < p;
+          const m2Pool = ["6m2", "9m2", "12m2", "15m2", "18m2", "Özel Ölçü"];
+          const mkStand = () => `${pick(standPrefixes)}${Math.floor(10 + Math.random() * 90)}`;
+          const mkTs = (start, end) => start + Math.floor(Math.random() * (end - start));
+          const start = new Date("2026-01-01T08:00:00+03:00").getTime();
+          const end = new Date("2026-02-24T22:00:00+03:00").getTime();
+          const fmt = (t) => new Intl.DateTimeFormat("tr-TR", {
+            day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+          }).format(new Date(t));
+
+          const rows = Array.from({ length: 200 }, (_, i) => {
+            const createdAt = mkTs(start, end);
+            const revised = chance(0.45);
+            const deleted = chance(0.12);
+            const restored = !deleted && chance(0.1);
+            const s2Yes = chance(0.5);
+            const s3Yes = chance(0.5);
+            const s5Yes = chance(0.5);
+            const s1Yes = chance(0.7);
+            const s4Yes = chance(0.5);
+            const s1m2 = pick(m2Pool);
+            const s4m2 = pick(m2Pool);
+            const s2m2 = pick(m2Pool);
+            const s3m2 = pick(m2Pool);
+            const s5m2 = pick(m2Pool);
+            const history = [];
+            if (revised) {
+              const t1 = createdAt + 1000 * 60 * 60 * 24;
+              history.push({
+                type: "edit",
+                date: fmt(t1),
+                updater: pick(names),
+                updateNote: "Toplu test revizesi",
+                autoSummary: [{ label: "Malzeme", from: "Standart", to: "Güncellendi" }],
+                symposiumSummary: "Test",
+                timestamp: t1,
+              });
+            }
+            if (deleted) {
+              const td = createdAt + 1000 * 60 * 60 * 48;
+              history.push({
+                type: "delete",
+                date: fmt(td),
+                updater: pick(names),
+                updateNote: "Toplu test silme",
+                autoSummary: [],
+                symposiumSummary: "Test",
+                timestamp: td,
+              });
+            } else if (restored) {
+              const tr = createdAt + 1000 * 60 * 60 * 72;
+              history.push({
+                type: "restore",
+                date: fmt(tr),
+                updater: pick(names),
+                updateNote: "Toplu test yeniden ekleme",
+                autoSummary: [],
+                symposiumSummary: "Test",
+                timestamp: tr,
+              });
+            }
+            return {
+              id: crypto.randomUUID(),
+              company: `${pick(firms)} ${100 + i} (TEST)`,
+              brandName: `${pick(firms)} Marka`,
+              contactPerson: pick(names),
+              phone: `05${Math.floor(100000000 + Math.random() * 900000000)}`,
+              email: `test${1000 + i}@firma.com`,
+              consultant: pick(consultants),
+              finalConsultant: pick(consultants),
+              designMode: pick(["same", "different", "unknown"]),
+              designerInfo: pick(["firm", "creative-resize", "creative-full", "unknown"]),
+              specialRequests: chance(0.3) ? "Elektrik hattı gerekli." : "",
+              symposia: {
+                s1_status: s1Yes ? "Katılıyor" : "Katılmıyor",
+                s1: s1Yes ? [{ name: "Bakım", m2: s1m2, customM2: s1m2 === "Özel Ölçü" ? "4x5m" : "", standNo: mkStand() }] : [],
+                s2: s2Yes ? "Katılıyor" : "Katılmıyor",
+                s3: s3Yes ? "Katılıyor" : "Katılmıyor",
+                s4_status: s4Yes ? "Katılıyor" : "Katılmıyor",
+                s4: s4Yes ? [{ name: "Bakım", m2: s4m2, customM2: s4m2 === "Özel Ölçü" ? "3x4m" : "", standNo: mkStand() }] : [],
+                s5: s5Yes ? "Katılıyor" : "Katılmıyor",
+              },
+              m2Data: {
+                ...(s2Yes ? { s2: s2m2 } : {}),
+                ...(s3Yes ? { s3: s3m2 } : {}),
+                ...(s5Yes ? { s5: s5m2 } : {}),
+              },
+              customM2Data: {
+                ...(s2Yes && s2m2 === "Özel Ölçü" ? { s2: "3x6m" } : {}),
+                ...(s3Yes && s3m2 === "Özel Ölçü" ? { s3: "4x4m" } : {}),
+                ...(s5Yes && s5m2 === "Özel Ölçü" ? { s5: "2x6m" } : {}),
+              },
+              standNoData: {
+                ...(s2Yes ? { s2: mkStand() } : {}),
+                ...(s3Yes ? { s3: mkStand() } : {}),
+                ...(s5Yes ? { s5: mkStand() } : {}),
+              },
+              sponsorshipData: {
+                s1: pick(sponsorPool),
+                s2: pick(sponsorPool),
+                s3: pick(sponsorPool),
+                s4: pick(sponsorPool),
+                s5: pick(sponsorPool),
+              },
+              materialData: { backdrop: 1 + Math.floor(Math.random() * 3), banko: 1 + Math.floor(Math.random() * 3), tableSet: 1 + Math.floor(Math.random() * 3), extra: chance(0.25) ? "Ekstra panel" : "" },
+              totalParticipation: [s1Yes, s2Yes, s3Yes, s4Yes, s5Yes].filter(Boolean).length,
+              createdAt,
+              updatedAt: history.length ? history[history.length - 1].timestamp : createdAt,
+              timestamp: fmt(createdAt),
+              lifecycleStatus: deleted ? "Silindi" : restored ? "Yeniden Eklendi" : "Aktif",
+              isDeleted: deleted,
+              deletedAt: deleted ? history[history.length - 1].timestamp : null,
+              history,
+            };
+          });
+          mockStore.records = [...mockStore.records, ...rows];
+          persistRecords(mockStore.records);
+          localStorage.setItem(BULK_200_SEED_KEY, "1");
+        } catch {}
+      };
+      ensureBulk200Seed();
+      const notify = () => {
+        persistRecords(mockStore.records);
+        const docs = mockStore.records.map((r) => ({ id: r.id, data: () => ({ ...r }) }));
+        const snap = { docs };
+        mockStore.listeners.forEach((fn) => fn(snap));
+      };
+
+      const initializeApp = () => ({ ok: true });
+      const getFirestore = () => ({ ok: true });
+      const getAuth = () => ({ ok: true });
+      const collection = () => "records";
+      const onSnapshot = (_ref, cb, errCb) => {
+        try {
+          mockStore.listeners.push(cb);
+          notify();
+          return () => {
+            mockStore.listeners = mockStore.listeners.filter((x) => x !== cb);
+          };
+        } catch (e) {
+          if (errCb) errCb(e);
+          return () => {};
+        }
+      };
+      const addDoc = async (_ref, data) => {
+        const id = crypto.randomUUID();
+        mockStore.records.unshift({ ...data, id });
+        notify();
+        return { id };
+      };
+      const doc = (...segments) => ({ id: segments[segments.length - 1] });
+      const updateDoc = async (docRef, next) => {
+        mockStore.records = mockStore.records.map((r) => (r.id === docRef.id ? { ...r, ...next } : r));
+        notify();
+      };
+      const deleteDoc = async (docRef) => {
+        mockStore.records = mockStore.records.filter((r) => r.id !== docRef.id);
+        notify();
+      };
+      const signInAnonymously = async () => ({ user: { uid: "local" } });
+      const signInWithCustomToken = async () => ({ user: { uid: "local" } });
+      const onAuthStateChanged = (_auth, cb) => {
+        cb({ uid: "local" });
+        return () => {};
+      };
+
+      const __firebase_config = "{}";
+      const __app_id = "symposium-portal-2026";
+      const __initial_auth_token = "";
+
+      const firebaseConfig = JSON.parse(__firebase_config);
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const appId = typeof __app_id !== "undefined" ? __app_id : "symposium-portal-2026";
+
+      const App = () => {
+        const [user, setUser] = useState(null);
+        const [records, setRecords] = useState([]);
+        const [editingId, setEditingId] = useState(null);
+        const [editingUpdater, setEditingUpdater] = useState("");
+        const [editingUpdateNote, setEditingUpdateNote] = useState("");
+        const [expandedHistory, setExpandedHistory] = useState(null);
+        const [isPopulating, setIsPopulating] = useState(false);
+        const [loading, setLoading] = useState(true);
+        const [showSummaryModal, setShowSummaryModal] = useState(false);
+        const [openSummaryMonths, setOpenSummaryMonths] = useState(() => {
+          const m = String(new Date().getMonth() + 1).padStart(2, "0");
+          return { [`2026-${m}`]: true };
+        });
+        const [pendingDeleteId, setPendingDeleteId] = useState(null);
+        const [pendingRestoreId, setPendingRestoreId] = useState(null);
+        const [pendingPermanentDeleteId, setPendingPermanentDeleteId] = useState(null);
+        const [pendingDeleteActor, setPendingDeleteActor] = useState("");
+        const [pendingRestoreActor, setPendingRestoreActor] = useState("");
+        const [pendingPermanentDeleteActor, setPendingPermanentDeleteActor] = useState("");
+        const [displayLimit, setDisplayLimit] = useState(30);
+        const listContainerRef = useRef(null);
+        const [showDesignForId, setShowDesignForId] = useState({});
+        const [showMaterialsForId, setShowMaterialsForId] = useState({});
+        const [showRequestsForId, setShowRequestsForId] = useState({});
+        const [openDetailsForId, setOpenDetailsForId] = useState({});
+        const [isFormOpen, setIsFormOpen] = useState(false);
+        const [selectedSymposiumBox, setSelectedSymposiumBox] = useState("none");
+        const [activeAccordion, setActiveAccordion] = useState("firma");
+        const [searchTerm, setSearchTerm] = useState("");
+        const [filterConsultant, setFilterConsultant] = useState("Hepsi");
+        const [filterSymposium, setFilterSymposium] = useState("Hepsi");
+        const [filterM2, setFilterM2] = useState("Hepsi");
+        const [filterDesignMode, setFilterDesignMode] = useState("Hepsi");
+        const [filterDesignerInfo, setFilterDesignerInfo] = useState("Hepsi");
+        const [filterPrintApprover, setFilterPrintApprover] = useState("Hepsi");
+        const [designApprovalSort, setDesignApprovalSort] = useState("newest");
+        const [filterTimeStatus, setFilterTimeStatus] = useState("Hepsi");
+        const [activeBoard, setActiveBoard] = useState("kayitlar");
+        const [designStageFilter, setDesignStageFilter] = useState("Hepsi");
+        const [pendingDesignSentRecord, setPendingDesignSentRecord] = useState(null);
+        const [pendingDesignApprover, setPendingDesignApprover] = useState("");
+        const [pendingDesignApproverOther, setPendingDesignApproverOther] = useState("");
+        const [isXlsxLoaded, setIsXlsxLoaded] = useState(false);
+
+        const m2Options = ["6m2", "9m2", "12m2", "15m2", "18m2", "21m2", "24m2", "27m2", "Özel Ölçü"];
+        const consultantOptions = ["Eşref Yıldırım", "Taner Karadeniz", "Ümmühan Kirman", "Diğer"];
+
+        const fieldLabels = {
+          company: "Firma Adı",
+          brandName: "Marka Adı",
+          contactPerson: "Yetkili Kişi",
+          phone: "Telefon",
+          email: "E-posta",
+          consultant: "Sempozyum Danışmanı",
+          designMode: "Tasarım Modu",
+          designerInfo: "Tasarım Sorumlusu",
+          specialRequests: "Özel İstekler",
+        };
+
+        const symposiumOptions = {
+          s1: { id: "s1", code: "İST", title: "7-8 Mayıs 2026 / İstanbul", options: ["Bakım", "Madeni Yağ", "Enerji Verimliliği", "Proses Emniyeti & Atex", "Proses Çözümleri", "Yangın Güvenliği"], multi: true },
+          s2: { id: "s2", code: "ÇRL", title: "4-5 Haziran 2026 / Çorlu", options: ["Katılıyor", "Katılmıyor"], multi: false },
+          s3: { id: "s3", code: "AZE", title: "10-11 Eylül 2026 / Azerbaycan", options: ["Katılıyor", "Katılmıyor"], multi: false },
+          s4: { id: "s4", code: "ADN", title: "1-2 Ekim 2026 / Adana", options: ["Bakım", "TPE, ATEX, TPÇS"], multi: true },
+          s5: { id: "s5", code: "ESK", title: "14-15 Ekim 2026 / Eskişehir", options: ["Katılıyor", "Katılmıyor"], multi: false },
+        };
+
+        const initialFormState = {
+          company: "",
+          brandName: "",
+          contactPerson: "",
+          phone: "",
+          email: "",
+          consultant: "",
+          otherConsultant: "",
+          designMode: "unknown",
+          designerInfo: "unknown",
+          specialRequests: "",
+          symposia: {
+            s1: [], s1_status: "Katılmıyor", s2: "Katılmıyor", s3: "Katılmıyor",
+            s4: [], s4_status: "Katılmıyor", s5: "Katılmıyor",
+          },
+          m2Data: {},
+          customM2Data: {},
+          standNoData: {},
+          sponsorshipData: {},
+          materialData: { backdrop: 1, banko: 1, tableSet: 1, extra: "" },
+        };
+
+        const [formData, setFormData] = useState(initialFormState);
+
+        const toMillis = (v) => {
+          if (!v) return 0;
+          if (typeof v === "number") return v;
+          if (v instanceof Date) return v.getTime();
+          if (typeof v?.toMillis === "function") return v.toMillis();
+          if (typeof v?.seconds === "number") return v.seconds * 1000;
+          return Number(v) || 0;
+        };
+
+        const formatTrDate = (dateObj) => {
+          try {
+            if (!dateObj) return "";
+            const d = new Date(toMillis(dateObj));
+            return new Intl.DateTimeFormat("tr-TR", {
+              day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+            }).format(d);
+          } catch {
+            return "";
+          }
+        };
+
+        const isNewRecord = (createdAt) => {
+          const t = toMillis(createdAt);
+          if (!t) return false;
+          const todayStart = new Date();
+          todayStart.setHours(0, 0, 0, 0);
+          return t >= todayStart.getTime();
+        };
+
+        const calculateTotalCount = (sympData) => {
+          if (!sympData) return 0;
+          let count = 0;
+          if (sympData.s1_status === "Katılıyor" || (sympData.s1 && sympData.s1.length > 0)) count++;
+          if (sympData.s2 === "Katılıyor") count++;
+          if (sympData.s3 === "Katılıyor") count++;
+          if (sympData.s4_status === "Katılıyor" || (sympData.s4 && sympData.s4.length > 0)) count++;
+          if (sympData.s5 === "Katılıyor") count++;
+          return count;
+        };
+
+        const pretty = (v) => {
+          if (v === null || v === undefined || v === "") return "Boş";
+          return String(v);
+        };
+
+        const getChangesSummary = (oldD, newD) => {
+          const oldSafe = oldD || {};
+          const newSafe = newD || {};
+          const diffs = [];
+
+          Object.keys(fieldLabels).forEach((key) => {
+            const o = pretty(oldSafe[key]);
+            const n = pretty(newSafe[key]);
+            if (o !== n) diffs.push({ label: fieldLabels[key], from: o, to: n });
+          });
+
+          if (newSafe.consultant === "Diğer" && oldSafe.otherConsultant !== newSafe.otherConsultant) {
+            diffs.push({ label: "Danışman (Diğer)", from: pretty(oldSafe.otherConsultant), to: pretty(newSafe.otherConsultant) });
+          }
+
+          Object.keys(symposiumOptions).forEach(id => {
+            const symp = symposiumOptions[id];
+            if (symp.multi) {
+              const oldStatus = oldSafe.symposia?.[`${id}_status`] || "Katılmıyor";
+              const newStatus = newSafe.symposia?.[`${id}_status`] || "Katılmıyor";
+              if (oldStatus !== newStatus) diffs.push({ label: `${symp.code} Katılım`, from: oldStatus, to: newStatus });
+
+              const oldList = oldSafe.symposia?.[id] || [];
+              const newList = newSafe.symposia?.[id] || [];
+
+              newList.forEach(nb => {
+                const ob = oldList.find(x => x.name === nb.name);
+                if (!ob) {
+                  diffs.push({ label: `${symp.code} / ${nb.name}`, from: "Yok", to: `Eklendi (${nb.m2})` });
+                } else {
+                  if (ob.m2 !== nb.m2) diffs.push({ label: `${symp.code} / ${nb.name} m²`, from: ob.m2, to: nb.m2 });
+                  if (nb.m2 === "Özel Ölçü" && pretty(ob.customM2) !== pretty(nb.customM2)) diffs.push({ label: `${symp.code} / ${nb.name} Özel Ölçü`, from: pretty(ob.customM2), to: pretty(nb.customM2) });
+                  if (pretty(ob.standNo) !== pretty(nb.standNo)) diffs.push({ label: `${symp.code} / ${nb.name} No`, from: pretty(ob.standNo), to: pretty(nb.standNo) });
+                }
+              });
+
+              oldList.forEach(ob => {
+                if (!newList.find(x => x.name === ob.name)) {
+                  diffs.push({ label: `${symp.code} / ${ob.name}`, from: "Var", to: "Çıkarıldı" });
+                }
+              });
+            } else {
+              const oldStat = oldSafe.symposia?.[id] || "Katılmıyor";
+              const newStat = newSafe.symposia?.[id] || "Katılmıyor";
+              if (oldStat !== newStat) diffs.push({ label: `${symp.code} Katılım`, from: oldStat, to: newStat });
+
+              if (newStat === "Katılıyor") {
+                const om2 = oldSafe.m2Data?.[id] || "6m2";
+                const nm2 = newSafe.m2Data?.[id] || "6m2";
+                const ono = pretty(oldSafe.standNoData?.[id]);
+                const nno = pretty(newSafe.standNoData?.[id]);
+                if (om2 !== nm2) diffs.push({ label: `${symp.code} m²`, from: om2, to: nm2 });
+                if (nm2 === "Özel Ölçü") {
+                  const oc = pretty(oldSafe.customM2Data?.[id]);
+                  const nc = pretty(newSafe.customM2Data?.[id]);
+                  if (oc !== nc) diffs.push({ label: `${symp.code} Özel Ölçü`, from: oc, to: nc });
+                }
+                if (ono !== nno) diffs.push({ label: `${symp.code} No`, from: ono, to: nno });
+              }
+            }
+            const os = pretty(oldSafe.sponsorshipData?.[id]);
+            const ns = pretty(newSafe.sponsorshipData?.[id]);
+            if (os !== ns) diffs.push({ label: `${symp.code} Sponsorluk`, from: os, to: ns });
+          });
+
+          const mKeys = { backdrop: "Backdrop", banko: "Banko", tableSet: "Masa Sandalye (1+3)", extra: "Ekstra Malzeme" };
+          Object.keys(mKeys).forEach(k => {
+            const ov = pretty(oldSafe.materialData?.[k]);
+            const nv = pretty(newSafe.materialData?.[k]);
+            if (ov !== nv) diffs.push({ label: mKeys[k], from: ov, to: nv });
+          });
+
+          return diffs;
+        };
+
+        const getChangeNarrative = (d) => {
+          const from = String(d?.from ?? "");
+          const to = String(d?.to ?? "");
+          const label = String(d?.label ?? "Alan");
+          if (to === "Çıkarıldı") return `${label} vardı, kaldırıldı.`;
+          if (from === "Yok" && to.startsWith("Eklendi")) return `${label} eklendi (${to.replace("Eklendi ", "")}).`;
+          return `${label}: "${from}" iken "${to}" oldu.`;
+        };
+
+        const getSymposiumSummaryFromData = (dataObj) => {
+          const details = [];
+          Object.values(symposiumOptions).forEach((symp) => {
+            if (symp.multi) {
+              const list = dataObj?.symposia?.[symp.id] || [];
+              if (list.length > 0) details.push(`${symp.code}: ${list.map((x) => x.name).join(", ")}`);
+              else if (dataObj?.symposia?.[`${symp.id}_status`] === "Katılıyor") details.push(`${symp.code}: Katılım`);
+            } else if (dataObj?.symposia?.[symp.id] === "Katılıyor") {
+              details.push(`${symp.code}: Katılım`);
+            }
+          });
+          return details.join(" | ");
+        };
+
+        const standSortKey = (s) => {
+          const txt = String(s || "").toUpperCase().trim();
+          const m = txt.match(/^([A-ZÇĞİÖŞÜ]+)?\s*-?\s*(\d+)?(.*)$/i);
+          return {
+            prefix: m?.[1] || "",
+            num: m?.[2] ? Number(m[2]) : Number.MAX_SAFE_INTEGER,
+            rest: (m?.[3] || "").trim(),
+            raw: txt,
+          };
+        };
+
+        const sortStandNos = (list) => {
+          return [...(list || [])]
+            .filter(Boolean)
+            .sort((a, b) => {
+              const ka = standSortKey(a);
+              const kb = standSortKey(b);
+              if (ka.prefix !== kb.prefix) return ka.prefix.localeCompare(kb.prefix, "tr");
+              if (ka.num !== kb.num) return ka.num - kb.num;
+              if (ka.rest !== kb.rest) return ka.rest.localeCompare(kb.rest, "tr");
+              return ka.raw.localeCompare(kb.raw, "tr");
+            });
+        };
+
+        const getStandNoCompactBySymposium = (record, targetFilter = "Hepsi") => {
+          if (!record?.symposia) return "";
+          const lines = [];
+          Object.values(symposiumOptions).forEach((symp) => {
+            if (targetFilter !== "Hepsi" && symp.id !== targetFilter) return;
+            let nos = [];
+            if (symp.multi) nos = (record.symposia?.[symp.id] || []).map((x) => x.standNo).filter(Boolean);
+            else if (record.symposia?.[symp.id] === "Katılıyor") nos = [record.standNoData?.[symp.id]].filter(Boolean);
+            const sortedUnique = sortStandNos([...new Set(nos)]);
+            if (sortedUnique.length > 0) lines.push(`${symp.code}:${sortedUnique.join(",")}`);
+          });
+          return lines.join(" | ");
+        };
+
+        const getPrimaryStandForSort = (record, targetFilter = "Hepsi") => {
+          const compact = getStandNoCompactBySymposium(record, targetFilter);
+          if (!compact) return "";
+          const first = compact.split("|")[0] || "";
+          const standPart = first.split(":")[1] || "";
+          return (standPart.split(",")[0] || "").trim();
+        };
+
+        const handleBranşToggle = (sympId, branchName, checked) => {
+          setFormData((prev) => {
+            const current = Array.isArray(prev.symposia?.[sympId]) ? prev.symposia[sympId] : [];
+            const next = checked
+              ? [...current, { name: branchName, m2: "6m2", customM2: "", standNo: "" }]
+              : current.filter((x) => x.name !== branchName);
+            return { ...prev, symposia: { ...prev.symposia, [sympId]: next } };
+          });
+        };
+
+        const summaryText = useMemo(() => {
+          const company = (formData.company || "").trim();
+          const person = (formData.contactPerson || "").trim();
+          if (!company && !person) return "";
+          const consultant = formData.consultant === "Diğer" ? (formData.otherConsultant || "").trim() : (formData.consultant || "").trim();
+          const total = calculateTotalCount(formData.symposia);
+          const selectedSymp = [];
+          Object.values(symposiumOptions).forEach((symp) => {
+            if (symp.multi) {
+              const list = formData.symposia?.[symp.id] || [];
+              if (list.length > 0) {
+                selectedSymp.push(`${symp.code}: ${list.map((x) => `${x.name}(${x.m2 === "Özel Ölçü" ? (x.customM2 || x.m2) : x.m2})`).join(", ")}`);
+              }
+            } else if (formData.symposia?.[symp.id] === "Katılıyor") {
+              const m2 = formData.m2Data?.[symp.id] || "6m2";
+              const textM2 = m2 === "Özel Ölçü" ? (formData.customM2Data?.[symp.id] || m2) : m2;
+              selectedSymp.push(`${symp.code}: ${textM2}`);
+            }
+          });
+          return [company || "Firma", person ? `Yetkili: ${person}` : null, consultant ? `Danışman: ${consultant}` : null, `Katılım: ${total}`, selectedSymp.length ? `Sempozyumlar: ${selectedSymp.join(" | ")}` : null].filter(Boolean).join(" • ");
+        }, [formData]);
+
+        const summaryMonthKeys = useMemo(
+          () => Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`),
+          []
+        );
+
+        const summaryByMonth = useMemo(() => {
+          const buckets = {};
+          summaryMonthKeys.forEach((k) => { buckets[k] = []; });
+          const pushLog = (log) => {
+            const t = toMillis(log.rawTime);
+            if (!t) return;
+            const d = new Date(t);
+            const year = d.getFullYear();
+            if (year !== 2026) return;
+            const key = `2026-${String(d.getMonth() + 1).padStart(2, "0")}`;
+            if (!buckets[key]) buckets[key] = [];
+            buckets[key].push(log);
+          };
+
+          records.forEach((r) => {
+            const rTime = toMillis(r.createdAt);
+            pushLog({
+              type: "add",
+              time: formatTrDate(rTime),
+              user: String(r.finalConsultant || ""),
+              company: String(r.company || ""),
+              symposia: getSymposiumSummaryFromData(r),
+              rawTime: rTime,
+            });
+
+            if (Array.isArray(r.history)) {
+              r.history.forEach((h) => {
+                const hTime = toMillis(h.timestamp);
+                pushLog({
+                  type: h.type || "edit",
+                  time: String(h.date || formatTrDate(hTime)),
+                  user: String(h.updater || ""),
+                  company: String(r.company || ""),
+                  symposia: String(h.symposiumSummary || getSymposiumSummaryFromData(r)),
+                  rawTime: hTime,
+                });
+              });
+            }
+          });
+
+          summaryMonthKeys.forEach((k) => {
+            buckets[k].sort((a, b) => b.rawTime - a.rawTime);
+          });
+          return buckets;
+        }, [records, summaryMonthKeys]);
+
+        const hasRecentDelete = useMemo(() => {
+          const cutoff = Date.now() - (48 * 60 * 60 * 1000);
+          return Object.values(summaryByMonth).some((items) =>
+            items.some((l) => l.type === "delete" && toMillis(l.rawTime) >= cutoff)
+          );
+        }, [summaryByMonth]);
+
+        const getMonthTitle = (monthKey) => {
+          const [year, month] = monthKey.split("-");
+          const d = new Date(Number(year), Number(month) - 1, 1);
+          return new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" }).format(d);
+        };
+
+        const handleOpenSummaryModal = () => {
+          const currentMonthKey = `2026-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+          setOpenSummaryMonths({ [currentMonthKey]: true });
+          setShowSummaryModal(true);
+        };
+
+        const getStandNoDisplay = (record, targetFilter) => getStandNoCompactBySymposium(record, targetFilter);
+
+        const getDefaultDesignWorkflow = () => ({
+          waiting: true,
+          received: false,
+          revised: false,
+          sent: false,
+          sentApprovedBy: "",
+          sentAt: null,
+        });
+
+        const getDesignWorkflow = (record) => ({ ...getDefaultDesignWorkflow(), ...(record?.designWorkflow || {}) });
+
+        const getDesignStage = (record) => {
+          const wf = getDesignWorkflow(record);
+          if (wf.sent) return "sent";
+          if (wf.revised) return "revised";
+          if (wf.received) return "received";
+          return "waiting";
+        };
+
+        const getDesignStageMeta = (record) => {
+          const stage = getDesignStage(record);
+          if (stage === "sent") return { label: "Tamamlandı", card: "bg-emerald-50 border-emerald-200", tag: "bg-emerald-600 text-white" };
+          if (stage === "revised") return { label: "Revize Aldı", card: "bg-amber-50 border-amber-200", tag: "bg-amber-500 text-white" };
+          if (stage === "received") return { label: "Firmadan Baskı Geldi", card: "bg-sky-50 border-sky-200", tag: "bg-sky-600 text-white" };
+          return { label: "Baskı/Tasarım Bekleniyor", card: "bg-slate-50 border-slate-200", tag: "bg-slate-500 text-white" };
+        };
+
+        const getTotalM2Info = (record) => {
+          let total = 0;
+          let hasSpecial = false;
+          const addM2 = (v) => {
+            const s = String(v || "");
+            if (!s) return;
+            if (s === "Özel Ölçü") { hasSpecial = true; return; }
+            const n = Number(s.replace("m2", "").replace(",", "."));
+            if (Number.isFinite(n)) total += n;
+          };
+          (record?.symposia?.s1 || []).forEach((x) => addM2(x?.m2));
+          (record?.symposia?.s4 || []).forEach((x) => addM2(x?.m2));
+          Object.values(record?.m2Data || {}).forEach(addM2);
+          const label = hasSpecial ? `${total > 0 ? `${total}m² + ` : ""}Özel Ölçü` : `${total}m²`;
+          return { total, hasSpecial, label: total > 0 || hasSpecial ? label : "m² bilgisi yok" };
+        };
+
+        const getM2InfoForSymposium = (record, sympId) => {
+          if (!sympId || sympId === "all" || sympId === "none" || sympId === "Hepsi") return { label: "m²" };
+          const symp = symposiumOptions[sympId];
+          if (!symp) return { label: "m²" };
+          if (symp.multi) {
+            const list = Array.isArray(record?.symposia?.[sympId]) ? record.symposia[sympId] : [];
+            if (!list.length) return { label: "m² yok" };
+            const vals = list.map((x) => x?.m2 === "Özel Ölçü" ? `Özel(${x?.customM2 || "-"})` : String(x?.m2 || "-"));
+            return { label: vals.join(", ") };
+          }
+          if (record?.symposia?.[sympId] !== "Katılıyor") return { label: "m² yok" };
+          const v = record?.m2Data?.[sympId] || "-";
+          return { label: v === "Özel Ölçü" ? `Özel(${record?.customM2Data?.[sympId] || "-"})` : String(v) };
+        };
+
+        const resetAllFilters = () => {
+          setSearchTerm("");
+          setFilterConsultant("Hepsi");
+          setFilterSymposium("Hepsi");
+          setFilterM2("Hepsi");
+          setFilterDesignMode("Hepsi");
+          setFilterDesignerInfo("Hepsi");
+          setFilterPrintApprover("Hepsi");
+          setDesignApprovalSort("newest");
+          setFilterTimeStatus("Hepsi");
+          setDesignStageFilter("Hepsi");
+          setSelectedSymposiumBox("none");
+          setFilterSymposium("Hepsi");
+        };
+
+        const SHEETS_WEBHOOK_URL = (typeof window !== "undefined" && window.__sheets_webhook_url) ? String(window.__sheets_webhook_url) : "";
+        const PUBLIC_SHEET_URL = (typeof window !== "undefined" && window.__public_sheet_url) ? String(window.__public_sheet_url) : "";
+        const DESIGN_SHEETS_WEBHOOK_URL = (typeof window !== "undefined" && window.__design_sheets_webhook_url) ? String(window.__design_sheets_webhook_url) : "";
+        const DESIGN_PUBLIC_SHEET_URL = (typeof window !== "undefined" && window.__design_public_sheet_url) ? String(window.__design_public_sheet_url) : "";
+
+        const getParticipationSummary = (row) => {
+          const parts = [];
+          Object.values(symposiumOptions).forEach((symp) => {
+            if (symp.multi) {
+              const list = row?.symposia?.[symp.id] || [];
+              if (list.length > 0) {
+                parts.push(`${symp.code}:${list.map((x) => {
+                  const m2Val = x.m2 === "Özel Ölçü" ? `Özel(${x.customM2 || "-"})` : x.m2;
+                  return `${x.name}-${m2Val}-${x.standNo || "-"}`;
+                }).join(",")}`);
+              }
+            } else if (row?.symposia?.[symp.id] === "Katılıyor") {
+              const m2v = row?.m2Data?.[symp.id] || "6m2";
+              const resolvedM2 = m2v === "Özel Ölçü" ? `Özel(${row?.customM2Data?.[symp.id] || "-"})` : m2v;
+              parts.push(`${symp.code}:Katılım-${resolvedM2}-${row?.standNoData?.[symp.id] || "-"}`);
+            }
+          });
+          return parts.join(" | ");
+        };
+
+        const getSponsorshipSummary = (row) =>
+          Object.values(symposiumOptions)
+            .map((symp) => ({ code: symp.code, val: String(row?.sponsorshipData?.[symp.id] || "").trim() }))
+            .filter((x) => x.val)
+            .map((x) => `${x.code}:${x.val}`)
+            .join(" | ");
+
+        const buildSheetsPayload = ({ actionType, actorName, row }) => ({
+          actionType: actionType || "upsert",
+          actorName: actorName || "",
+          row: {
+            id: String(row?.id || ""),
+            firma: String(row?.company || ""),
+            marka: String(row?.brandName || ""),
+            yetkili: String(row?.contactPerson || ""),
+            telefon: String(row?.phone || ""),
+            email: String(row?.email || ""),
+            danisman: String(row?.finalConsultant || ""),
+            katilimSayisi: Number(row?.totalParticipation || 0),
+            sempozyumDetay: getParticipationSummary(row),
+            stantNo: getStandNoCompactBySymposium(row, "Hepsi"),
+            sponsorluk: getSponsorshipSummary(row),
+            tasarimSecimi: String(row?.designMode || ""),
+            tasarimSorumlusu: String(row?.designerInfo || ""),
+            malzemeBackdrop: Number(row?.materialData?.backdrop || 0),
+            malzemeBanko: Number(row?.materialData?.banko || 0),
+            malzemeMasaSandalye: Number(row?.materialData?.tableSet || 0),
+            malzemeDetay: String(row?.materialData?.extra || ""),
+            ozelIstek: String(row?.specialRequests || ""),
+            durum: row?.isDeleted ? "Silindi" : String(row?.lifecycleStatus || "Aktif"),
+            kayitZamani: String(row?.timestamp || ""),
+            guncellemeZamani: formatTrDate(row?.updatedAt || row?.createdAt),
+          },
+        });
+
+        const syncToGoogleSheets = async (payload) => {
+          if (!SHEETS_WEBHOOK_URL) return;
+          try {
+            await fetch(SHEETS_WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+          } catch (err) {
+            console.error("Sheets sync error:", err);
+          }
+        };
+
+        const buildDesignSheetsPayload = ({ actionType, actorName, row }) => {
+          const wf = getDesignWorkflow(row);
+          return {
+            actionType: actionType || "upsert",
+            actorName: actorName || "",
+            row: {
+              id: String(row?.id || ""),
+              firma: String(row?.company || ""),
+              marka: String(row?.brandName || ""),
+              yetkili: String(row?.contactPerson || ""),
+              telefon: String(row?.phone || ""),
+              danisman: String(row?.finalConsultant || ""),
+              tasarimSecimi: String(row?.designMode || ""),
+              tasarimSorumlusu: String(row?.designerInfo || ""),
+              asama: getDesignStage(row),
+              baskiTasarimBekleniyor: !!wf.waiting,
+              firmadanBaskiGeldi: !!wf.received,
+              revizeAldi: !!wf.revised,
+              baskiyaGonderildi: !!wf.sent,
+              baskiyiOnaylayan: String(wf.sentApprovedBy || ""),
+              baskiyaGonderimTarihi: wf.sentAt ? formatTrDate(wf.sentAt) : "",
+              durum: row?.isDeleted ? "Silindi" : String(row?.lifecycleStatus || "Aktif"),
+              guncellemeZamani: formatTrDate(row?.updatedAt || row?.createdAt),
+            },
+          };
+        };
+
+        const syncToDesignSheets = async (payload) => {
+          if (!DESIGN_SHEETS_WEBHOOK_URL) return;
+          try {
+            await fetch(DESIGN_SHEETS_WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+          } catch (err) {
+            console.error("Design sheets sync error:", err);
+          }
+        };
+
+        useEffect(() => {
+          const initAuth = async () => {
+            try {
+              if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+              else await signInAnonymously(auth);
+            } catch (err) { console.error("Auth Error:", err); }
+          };
+          initAuth();
+          const unsubAuth = onAuthStateChanged(auth, setUser);
+          return () => unsubAuth();
+        }, []);
+
+        useEffect(() => {
+          if (!user) return;
+          setLoading(true);
+          const qRef = collection(db, "artifacts", appId, "public", "data", "records");
+          const unsub = onSnapshot(qRef, (snapshot) => {
+            setRecords(snapshot.docs.map((d) => ({ ...d.data(), id: d.id })));
+            setLoading(false);
+          }, (e) => { console.error(e); setLoading(false); });
+          return () => unsub();
+        }, [user]);
+
+        const filteredRecords = useMemo(() => {
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - 7); weekStart.setHours(0, 0, 0, 0);
+
+          let result = records.filter((r) => {
+            const term = searchTerm.toLowerCase();
+            const searchable = `${r.company || ""} ${r.brandName || ""} ${r.contactPerson || ""} ${r.specialRequests || ""}`.toLowerCase();
+            if (!searchable.includes(term)) return false;
+            if (filterConsultant !== "Hepsi" && r.finalConsultant !== filterConsultant) return false;
+            if (filterDesignMode !== "Hepsi" && (r.designMode || "unknown") !== filterDesignMode) return false;
+            if (filterDesignerInfo !== "Hepsi" && (r.designerInfo || "unknown") !== filterDesignerInfo) return false;
+            if (filterPrintApprover !== "Hepsi") {
+              const wf = getDesignWorkflow(r);
+              if (!wf.sent || String(wf.sentApprovedBy || "") !== filterPrintApprover) return false;
+            }
+            if (filterSymposium !== "Hepsi") {
+              const isPart = filterSymposium === "s1" ? (r.symposia?.s1?.length > 0 || r.symposia?.s1_status === "Katılıyor") : filterSymposium === "s4" ? (r.symposia?.s4?.length > 0 || r.symposia?.s4_status === "Katılıyor") : r.symposia?.[filterSymposium] === "Katılıyor";
+              if (!isPart) return false;
+            }
+            if (filterM2 !== "Hepsi") {
+              const allM2 = [...(r.symposia?.s1 || []).map((s) => s.m2), ...(r.symposia?.s4 || []).map((s) => s.m2), ...Object.values(r.m2Data || {})];
+              if (filterM2 === "Özel Ölçü") {
+                if (!allM2.includes("Özel Ölçü")) return false;
+              } else if (!allM2.includes(filterM2)) return false;
+            }
+            if (filterTimeStatus === "Silinen") {
+              if (!r.isDeleted) return false;
+            } else {
+              if (r.isDeleted) return false;
+            }
+            if (filterTimeStatus !== "Hepsi" && filterTimeStatus !== "Silinen") {
+              const rTime = toMillis(r.createdAt);
+              if (filterTimeStatus === "Revize" && !(Array.isArray(r.history) && r.history.some((h) => (h?.type || "edit") === "edit"))) return false;
+              if (filterTimeStatus === "Bugun" && rTime < today.getTime()) return false;
+              if (filterTimeStatus === "BuHafta" && rTime < weekStart.getTime()) return false;
+            }
+            return true;
+          });
+
+          const collator = new Intl.Collator("tr", { numeric: true, sensitivity: "base" });
+          return result.sort((a, b) => {
+            const standA = getStandNoDisplay(a, filterSymposium);
+            const standB = getStandNoDisplay(b, filterSymposium);
+            if (!standA && standB) return 1;
+            if (standA && !standB) return -1;
+            const keyA = standSortKey(getPrimaryStandForSort(a, filterSymposium));
+            const keyB = standSortKey(getPrimaryStandForSort(b, filterSymposium));
+            if (keyA.prefix !== keyB.prefix) return keyA.prefix.localeCompare(keyB.prefix, "tr");
+            if (keyA.num !== keyB.num) return keyA.num - keyB.num;
+            if (keyA.rest !== keyB.rest) return keyA.rest.localeCompare(keyB.rest, "tr");
+            const standCmp = collator.compare(standA, standB);
+            if (standCmp !== 0) return standCmp;
+            return collator.compare(`${a.company || ""}`, `${b.company || ""}`);
+          });
+        }, [records, searchTerm, filterConsultant, filterSymposium, filterM2, filterTimeStatus, filterDesignMode, filterDesignerInfo, filterPrintApprover]);
+
+        const displayedRecords = useMemo(() => filteredRecords.slice(0, displayLimit), [filteredRecords, displayLimit]);
+        const designFilteredRecords = useMemo(() => {
+          let base = records.filter((r) => {
+            const term = searchTerm.toLowerCase();
+            const searchable = `${r.company || ""} ${r.brandName || ""} ${r.contactPerson || ""} ${r.specialRequests || ""}`.toLowerCase();
+            if (!searchable.includes(term)) return false;
+            if (filterSymposium !== "Hepsi") {
+              const isPart = filterSymposium === "s1" ? (r.symposia?.s1?.length > 0 || r.symposia?.s1_status === "Katılıyor") : filterSymposium === "s4" ? (r.symposia?.s4?.length > 0 || r.symposia?.s4_status === "Katılıyor") : r.symposia?.[filterSymposium] === "Katılıyor";
+              if (!isPart) return false;
+            }
+            if (filterM2 !== "Hepsi") {
+              const allM2 = [...(r.symposia?.s1 || []).map((s) => s.m2), ...(r.symposia?.s4 || []).map((s) => s.m2), ...Object.values(r.m2Data || {})];
+              if (filterM2 === "Özel Ölçü") {
+                if (!allM2.includes("Özel Ölçü")) return false;
+              } else if (!allM2.includes(filterM2)) return false;
+            }
+            if (filterDesignMode !== "Hepsi" && (r.designMode || "unknown") !== filterDesignMode) return false;
+            if (filterDesignerInfo !== "Hepsi" && (r.designerInfo || "unknown") !== filterDesignerInfo) return false;
+            if (filterPrintApprover !== "Hepsi") {
+              const wf = getDesignWorkflow(r);
+              if (!wf.sent || String(wf.sentApprovedBy || "") !== filterPrintApprover) return false;
+            }
+            return true;
+          });
+          if (designStageFilter !== "Hepsi") {
+            base = base.filter((r) => getDesignStage(r) === designStageFilter);
+          }
+          return [...base].sort((a, b) => {
+            const ta = toMillis(getDesignWorkflow(a).sentAt);
+            const tb = toMillis(getDesignWorkflow(b).sentAt);
+            if (ta && tb) return designApprovalSort === "oldest" ? ta - tb : tb - ta;
+            if (!ta && tb) return 1;
+            if (ta && !tb) return -1;
+            const ua = Math.max(toMillis(a?.updatedAt), toMillis(a?.createdAt));
+            const ub = Math.max(toMillis(b?.updatedAt), toMillis(b?.createdAt));
+            return ub - ua;
+          });
+        }, [records, searchTerm, filterSymposium, filterM2, filterDesignMode, filterDesignerInfo, filterPrintApprover, designStageFilter, designApprovalSort]);
+        const displayedDesignRecords = useMemo(() => designFilteredRecords.slice(0, displayLimit), [designFilteredRecords, displayLimit]);
+        const gatedFilteredRecordsCount = useMemo(
+          () => (selectedSymposiumBox === "none" ? 0 : filteredRecords.length),
+          [selectedSymposiumBox, filteredRecords.length]
+        );
+        const gatedDisplayedRecords = useMemo(
+          () => (selectedSymposiumBox === "none" ? [] : displayedRecords),
+          [selectedSymposiumBox, displayedRecords]
+        );
+
+        const handleUpdate = async (e) => {
+          e.preventDefault();
+          if (!user) return;
+          const consultant = formData.consultant === "Diğer" ? formData.otherConsultant : formData.consultant;
+          if (editingId && !editingUpdater.trim()) return setActiveAccordion("firma");
+          const now = new Date();
+          const data = { ...formData, finalConsultant: consultant, totalParticipation: calculateTotalCount(formData.symposia), updatedAt: now.getTime() };
+          try {
+            if (editingId) {
+              const old = records.find((r) => r.id === editingId) || initialFormState;
+              const historyEntry = { type: "edit", date: formatTrDate(now), updater: editingUpdater.trim(), updateNote: editingUpdateNote.trim(), autoSummary: getChangesSummary(old, data), symposiumSummary: getSymposiumSummaryFromData(data), timestamp: now.getTime() };
+              const updatedRow = { ...old, ...data, id: editingId, lifecycleStatus: old?.lifecycleStatus || "Aktif", designWorkflow: { ...getDefaultDesignWorkflow(), ...(old?.designWorkflow || {}) }, history: [...(old?.history || []), historyEntry] };
+              await updateDoc(doc(db, "artifacts", appId, "public", "data", "records", editingId), updatedRow);
+              syncToGoogleSheets(buildSheetsPayload({ actionType: "upsert", actorName: editingUpdater.trim(), row: updatedRow }));
+              syncToDesignSheets(buildDesignSheetsPayload({ actionType: "upsert", actorName: editingUpdater.trim(), row: updatedRow }));
+              setEditingId(null); setEditingUpdater(""); setEditingUpdateNote("");
+            } else {
+              const createdRow = { ...data, createdAt: now.getTime(), timestamp: formatTrDate(now), lifecycleStatus: "Aktif", designWorkflow: getDefaultDesignWorkflow(), history: [] };
+              const createdRef = await addDoc(collection(db, "artifacts", appId, "public", "data", "records"), createdRow);
+              syncToGoogleSheets(buildSheetsPayload({ actionType: "upsert", actorName: consultant, row: { ...createdRow, id: createdRef?.id || "" } }));
+              syncToDesignSheets(buildDesignSheetsPayload({ actionType: "upsert", actorName: consultant, row: { ...createdRow, id: createdRef?.id || "" } }));
+            }
+            setFormData(initialFormState); setActiveAccordion("firma"); setIsFormOpen(false); window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (err) { console.error(err); }
+        };
+
+        const startEdit = (record) => {
+          const safeSymposia = { ...initialFormState.symposia, ...(record.symposia || {}) };
+          const safeMaterial = { ...initialFormState.materialData, ...(record.materialData || {}) };
+          setEditingId(record.id);
+          setFormData({ ...initialFormState, ...record, symposia: safeSymposia, materialData: safeMaterial });
+          setIsFormOpen(true);
+          setActiveAccordion("firma");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        const cancelEdit = () => {
+          setEditingId(null);
+          setEditingUpdater("");
+          setEditingUpdateNote("");
+          setFormData(initialFormState);
+          setIsFormOpen(false);
+          setActiveAccordion("firma");
+        };
+
+        const softDeleteRecord = async (recordId, actorName) => {
+          const rec = records.find((x) => x.id === recordId);
+          if (!rec) return;
+          const now = new Date();
+          const h = {
+            type: "delete",
+            date: formatTrDate(now),
+            updater: actorName,
+            updateNote: "Firma silinen/çıkartılan olarak işaretlendi.",
+            autoSummary: [],
+            symposiumSummary: getSymposiumSummaryFromData(rec),
+            timestamp: now.getTime(),
+          };
+          const updatedRow = {
+            ...rec,
+            isDeleted: true,
+            lifecycleStatus: "Silindi",
+            deletedAt: now.getTime(),
+            history: [...(rec.history || []), h],
+          };
+          await updateDoc(doc(db, "artifacts", appId, "public", "data", "records", recordId), updatedRow);
+          syncToGoogleSheets(buildSheetsPayload({ actionType: "upsert", actorName, row: updatedRow }));
+          syncToDesignSheets(buildDesignSheetsPayload({ actionType: "upsert", actorName, row: updatedRow }));
+        };
+
+        const restoreRecord = async (recordId, actorName) => {
+          const rec = records.find((x) => x.id === recordId);
+          if (!rec) return;
+          const now = new Date();
+          const h = {
+            type: "restore",
+            date: formatTrDate(now),
+            updater: actorName,
+            updateNote: "Firma yeniden eklendi.",
+            autoSummary: [],
+            symposiumSummary: getSymposiumSummaryFromData(rec),
+            timestamp: now.getTime(),
+          };
+          const updatedRow = {
+            ...rec,
+            isDeleted: false,
+            lifecycleStatus: "Yeniden Eklendi",
+            deletedAt: null,
+            history: [...(rec.history || []), h],
+          };
+          await updateDoc(doc(db, "artifacts", appId, "public", "data", "records", recordId), updatedRow);
+          syncToGoogleSheets(buildSheetsPayload({ actionType: "upsert", actorName, row: updatedRow }));
+          syncToDesignSheets(buildDesignSheetsPayload({ actionType: "upsert", actorName, row: updatedRow }));
+        };
+
+        const exportExcel = () => {
+          if (PUBLIC_SHEET_URL) {
+            window.open(PUBLIC_SHEET_URL, "_blank", "noopener,noreferrer");
+            return;
+          }
+          alert("Google Sheets bağlantısı henüz tanımlı değil. window.__public_sheet_url değerini ekleyin.");
+        };
+
+        const exportDesignExcel = () => {
+          if (DESIGN_PUBLIC_SHEET_URL) {
+            window.open(DESIGN_PUBLIC_SHEET_URL, "_blank", "noopener,noreferrer");
+            return;
+          }
+          alert("Tasarım Google Sheets bağlantısı henüz tanımlı değil. window.__design_public_sheet_url değerini ekleyin.");
+        };
+
+        const updateDesignWorkflow = async (record, key, checked, approverName = "") => {
+          if (!record?.id) return;
+          const current = getDesignWorkflow(record);
+          const next = { ...current };
+          if (key === "waiting") {
+            next.waiting = checked;
+            if (!checked) { next.received = false; next.revised = false; next.sent = false; next.sentAt = null; next.sentApprovedBy = ""; }
+          }
+          if (key === "received") {
+            next.received = checked;
+            if (checked) next.waiting = true;
+            if (!checked) { next.revised = false; next.sent = false; next.sentAt = null; next.sentApprovedBy = ""; }
+          }
+          if (key === "revised") {
+            next.revised = checked;
+            if (checked) { next.waiting = true; next.received = true; }
+            if (!checked) { next.sent = false; next.sentAt = null; next.sentApprovedBy = ""; }
+          }
+          if (key === "sent") {
+            next.sent = checked;
+            if (checked) { next.waiting = true; next.received = true; next.revised = true; }
+            next.sentApprovedBy = checked ? approverName : "";
+            next.sentAt = checked ? Date.now() : null;
+          }
+          const updatedRow = { ...record, designWorkflow: next, updatedAt: Date.now() };
+          await updateDoc(doc(db, "artifacts", appId, "public", "data", "records", record.id), { designWorkflow: next, updatedAt: updatedRow.updatedAt });
+          syncToDesignSheets(buildDesignSheetsPayload({ actionType: "upsert", actorName: approverName || record?.finalConsultant || "", row: updatedRow }));
+        };
+
+        const openDesignSentApproval = (record) => {
+          setPendingDesignSentRecord(record);
+          setPendingDesignApprover("");
+          setPendingDesignApproverOther("");
+        };
+
+        const confirmDesignSentApproval = async () => {
+          const rec = pendingDesignSentRecord;
+          if (!rec) return;
+          const approver = pendingDesignApprover === "other" ? pendingDesignApproverOther.trim() : pendingDesignApprover;
+          if (!approver) return;
+          await updateDesignWorkflow(rec, "sent", true, approver);
+          setPendingDesignSentRecord(null);
+          setPendingDesignApprover("");
+          setPendingDesignApproverOther("");
+        };
+
+        const populateTestRecord = () => {
+          if (!user) return;
+          setIsPopulating(true);
+          const firms = ["Havelsan", "Aselsan", "Vestel", "Arçelik", "Şişecam", "Turkcell", "Roketsan", "Eti Gıda", "TUSAŞ", "Baykar"];
+          const brands = ["Pro", "Endüstri", "Teknik", "Smart", "Mühendislik", "Global"];
+          const names = ["Ahmet Demir", "Selin Kaya", "Mert Yılmaz", "Buse Koç", "Caner Aras", "Deniz Aktaş", "Ece Çetin", "Barış Kaan"];
+          const stands = ["A-", "B-", "C-", "D-", "E-"];
+          const extras = ["Elektrik hattı gerekli", "Köşe stant tercih edilir", "Depolama alanı istiyoruz", "Wifi erişimi gerekli", "Demo ekipmanı getirilecek", ""];
+          const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+          const chance = (p) => Math.random() < p;
+          const randomM2 = () => pick(m2Options);
+          const randomStandNo = () => `${pick(stands)}${Math.floor(10 + Math.random() * 90)}`;
+
+          const makeMultiList = (options) => {
+            if (!chance(0.55)) return [];
+            const selected = pick(options);
+            const m2 = randomM2();
+            return [{
+              name: selected,
+              m2,
+              customM2: "",
+              standNo: randomStandNo(),
+            }];
+          };
+
+          const consultant = pick(consultantOptions);
+          const s1 = makeMultiList(symposiumOptions.s1.options);
+          const s4 = makeMultiList(symposiumOptions.s4.options);
+          const s2Yes = chance(0.5);
+          const s3Yes = chance(0.5);
+          const s5Yes = chance(0.5);
+          const s2M2 = s2Yes ? randomM2() : "";
+          const s3M2 = s3Yes ? randomM2() : "";
+          const s5M2 = s5Yes ? randomM2() : "";
+
+          const s1Fixed = s1.map((x) => x.m2 === "Özel Ölçü" ? { ...x, customM2: `${2 + Math.floor(Math.random() * 4)}x${2 + Math.floor(Math.random() * 4)}m` } : x);
+          const s4Fixed = s4.map((x) => x.m2 === "Özel Ölçü" ? { ...x, customM2: `${2 + Math.floor(Math.random() * 4)}x${2 + Math.floor(Math.random() * 4)}m` } : x);
+
+          const randomForm = {
+            company: `${pick(firms)} ${Math.floor(100 + Math.random() * 900)} (TEST)`,
+            brandName: `${pick(firms)} ${pick(brands)}`,
+            contactPerson: pick(names),
+            phone: "05" + Math.floor(100000000 + Math.random() * 900000000),
+            email: `test${Math.floor(1000 + Math.random() * 9000)}@firma.com`,
+            consultant,
+            otherConsultant: consultant === "Diğer" ? pick(names) : "",
+            designMode: "unknown",
+            designerInfo: pick(["unknown", "firm", "creative-resize", "creative-full"]),
+            specialRequests: pick(extras),
+            symposia: {
+              s1: s1Fixed,
+              s1_status: s1Fixed.length > 0 ? "Katılıyor" : (chance(0.5) ? "Katılıyor" : "Katılmıyor"),
+              s2: s2Yes ? "Katılıyor" : "Katılmıyor",
+              s3: s3Yes ? "Katılıyor" : "Katılmıyor",
+              s4: s4Fixed,
+              s4_status: s4Fixed.length > 0 ? "Katılıyor" : (chance(0.5) ? "Katılıyor" : "Katılmıyor"),
+              s5: s5Yes ? "Katılıyor" : "Katılmıyor",
+            },
+            m2Data: {
+              ...(s2Yes ? { s2: s2M2 } : {}),
+              ...(s3Yes ? { s3: s3M2 } : {}),
+              ...(s5Yes ? { s5: s5M2 } : {}),
+            },
+            customM2Data: {
+              ...(s2Yes && s2M2 === "Özel Ölçü" ? { s2: `${2 + Math.floor(Math.random() * 4)}x${2 + Math.floor(Math.random() * 4)}m` } : {}),
+              ...(s3Yes && s3M2 === "Özel Ölçü" ? { s3: `${2 + Math.floor(Math.random() * 4)}x${2 + Math.floor(Math.random() * 4)}m` } : {}),
+              ...(s5Yes && s5M2 === "Özel Ölçü" ? { s5: `${2 + Math.floor(Math.random() * 4)}x${2 + Math.floor(Math.random() * 4)}m` } : {}),
+            },
+            standNoData: {
+              ...(s2Yes ? { s2: randomStandNo() } : {}),
+              ...(s3Yes ? { s3: randomStandNo() } : {}),
+              ...(s5Yes ? { s5: randomStandNo() } : {}),
+            },
+            sponsorshipData: {
+              s1: chance(0.4) ? pick(["Platin", "Altın", "Gümüş"]) : "",
+              s2: chance(0.4) ? pick(["Ana Sponsor", "Salon Sponsoru"]) : "",
+              s3: chance(0.4) ? pick(["Yaka Kartı", "Kahve Arası"]) : "",
+              s4: chance(0.4) ? pick(["Teknik Oturum", "Basın Duvarı"]) : "",
+              s5: chance(0.4) ? pick(["Konuşmacı", "Çanta İçeriği"]) : "",
+            },
+            materialData: {
+              backdrop: 1 + Math.floor(Math.random() * 3),
+              banko: 1 + Math.floor(Math.random() * 3),
+              tableSet: 1 + Math.floor(Math.random() * 3),
+              extra: pick(["", "2 adet bar taburesi", "LED aydınlatma", "Kilitlemeli dolap"]),
+            },
+          };
+
+          setEditingId(null);
+          setEditingUpdater("");
+          setEditingUpdateNote("");
+          setFormData(randomForm);
+          setIsFormOpen(true);
+          setActiveAccordion("firma");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setIsPopulating(false);
+        };
+
+        const setNonMultiParticipation = (id, yes) => {
+          setFormData((prev) => {
+            const next = { ...prev };
+            next.symposia = { ...prev.symposia, [id]: yes ? "Katılıyor" : "Katılmıyor" };
+            if (!yes) {
+              const m2Data = { ...(prev.m2Data || {}) };
+              const customM2Data = { ...(prev.customM2Data || {}) };
+              const standNoData = { ...(prev.standNoData || {}) };
+              const sponsorshipData = { ...(prev.sponsorshipData || {}) };
+              delete m2Data[id];
+              delete customM2Data[id];
+              delete standNoData[id];
+              delete sponsorshipData[id];
+              next.m2Data = m2Data;
+              next.customM2Data = customM2Data;
+              next.standNoData = standNoData;
+              next.sponsorshipData = sponsorshipData;
+            }
+            return next;
+          });
+        };
+
+        return (
+          <div className="min-h-screen bg-[#f1f5f9] font-sans text-slate-900 pb-20 app-shell">
+            {pendingDeleteId && (
+              <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => { setPendingDeleteId(null); setPendingDeleteActor(""); }} />
+                <div className="relative bg-white w-full max-w-xl rounded-3xl shadow-2xl p-7 border border-rose-100">
+                  <h3 className="text-xl font-black text-rose-700 uppercase mb-2">Firmayı silmek istediğinizden emin misiniz?</h3>
+                  <p className="text-[13px] font-bold text-slate-600 mb-4">Firma, Silinen/Çıkartılan Firmalar arasında eklenecektir.</p>
+                  <div className="mb-4">
+                    <label className="block text-[12px] font-black text-slate-700 uppercase mb-1">İşlemi Yapan Kişi *</label>
+                    <input value={pendingDeleteActor} onChange={(e) => setPendingDeleteActor(e.target.value)} placeholder="Ad Soyad" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[13px] font-bold outline-none focus:bg-white focus:border-rose-300" />
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button type="button" onClick={() => { setPendingDeleteId(null); setPendingDeleteActor(""); }} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 text-[12px] font-black uppercase">Hayır</button>
+                    <button type="button" disabled={!pendingDeleteActor.trim()} onClick={async () => { const id = pendingDeleteId; const actor = pendingDeleteActor.trim(); setPendingDeleteId(null); setPendingDeleteActor(""); await softDeleteRecord(id, actor); }} className="px-4 py-2 rounded-xl bg-rose-600 text-white text-[12px] font-black uppercase disabled:opacity-50 disabled:cursor-not-allowed">Evet</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {pendingRestoreId && (
+              <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => { setPendingRestoreId(null); setPendingRestoreActor(""); }} />
+                <div className="relative bg-white w-full max-w-xl rounded-3xl shadow-2xl p-7 border border-emerald-100">
+                  <h3 className="text-xl font-black text-emerald-700 uppercase mb-2">Firma yeniden eklenecek, emin misiniz?</h3>
+                  <p className="text-[13px] font-bold text-slate-600 mb-4">Firmanız aynı özelliklerle eklenecektir. Değişiklik varsa revize ediniz.</p>
+                  <div className="mb-4">
+                    <label className="block text-[12px] font-black text-slate-700 uppercase mb-1">İşlemi Yapan Kişi *</label>
+                    <input value={pendingRestoreActor} onChange={(e) => setPendingRestoreActor(e.target.value)} placeholder="Ad Soyad" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[13px] font-bold outline-none focus:bg-white focus:border-emerald-300" />
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button type="button" onClick={() => { setPendingRestoreId(null); setPendingRestoreActor(""); }} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 text-[12px] font-black uppercase">Hayır</button>
+                    <button type="button" disabled={!pendingRestoreActor.trim()} onClick={async () => { const id = pendingRestoreId; const actor = pendingRestoreActor.trim(); setPendingRestoreId(null); setPendingRestoreActor(""); await restoreRecord(id, actor); }} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-[12px] font-black uppercase disabled:opacity-50 disabled:cursor-not-allowed">Evet</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {pendingPermanentDeleteId && (
+              <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => { setPendingPermanentDeleteId(null); setPendingPermanentDeleteActor(""); }} />
+                <div className="relative bg-white w-full max-w-xl rounded-3xl shadow-2xl p-7 border border-rose-100">
+                  <h3 className="text-xl font-black text-rose-700 uppercase mb-2">Bu işlem geri alınamaz.</h3>
+                  <p className="text-[13px] font-bold text-slate-600 mb-4">Firmayı tamamen silmek istediğinize emin misiniz?</p>
+                  <div className="mb-4">
+                    <label className="block text-[12px] font-black text-slate-700 uppercase mb-1">İşlemi Yapan Kişi *</label>
+                    <input value={pendingPermanentDeleteActor} onChange={(e) => setPendingPermanentDeleteActor(e.target.value)} placeholder="Ad Soyad" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[13px] font-bold outline-none focus:bg-white focus:border-rose-300" />
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button type="button" onClick={() => { setPendingPermanentDeleteId(null); setPendingPermanentDeleteActor(""); }} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 text-[12px] font-black uppercase">Hayır</button>
+                    <button type="button" disabled={!pendingPermanentDeleteActor.trim()} onClick={async () => { const id = pendingPermanentDeleteId; const actor = pendingPermanentDeleteActor.trim(); const rec = records.find((x) => x.id === id); setPendingPermanentDeleteId(null); setPendingPermanentDeleteActor(""); if (rec) { const deletedRow = { ...rec, lifecycleStatus: "Kalıcı Silindi", isDeleted: true }; await syncToGoogleSheets(buildSheetsPayload({ actionType: "delete", actorName: actor, row: deletedRow })); await syncToDesignSheets(buildDesignSheetsPayload({ actionType: "delete", actorName: actor, row: deletedRow })); } await deleteDoc(doc(db, "artifacts", appId, "public", "data", "records", id)); }} className="px-4 py-2 rounded-xl bg-rose-700 text-white text-[12px] font-black uppercase disabled:opacity-50 disabled:cursor-not-allowed">Kalıcı Sil</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {pendingDesignSentRecord && (
+              <div className="fixed inset-0 z-[121] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => { setPendingDesignSentRecord(null); setPendingDesignApprover(""); setPendingDesignApproverOther(""); }} />
+                <div className="relative bg-white w-full max-w-xl rounded-3xl shadow-2xl p-7 border border-emerald-100">
+                  <h3 className="text-xl font-black text-emerald-700 uppercase mb-2">Baskıyı Kim Onayladı?</h3>
+                  <p className="text-[13px] font-bold text-slate-600 mb-4">Baskıya gönderildi aşaması için onaylayan kişiyi seçin.</p>
+                  <div className="space-y-2 mb-4">
+                    {["Ceyda Öztürk", "Melek Karadağ", "other"].map((opt) => (
+                      <label key={opt} className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer ${pendingDesignApprover === opt ? "bg-emerald-50 border-emerald-300" : "bg-slate-50 border-slate-200"}`}>
+                        <input type="radio" className="accent-emerald-600" checked={pendingDesignApprover === opt} onChange={() => setPendingDesignApprover(opt)} />
+                        <span className="text-[12px] font-black text-slate-700">{opt === "other" ? "Diğer" : opt}</span>
+                      </label>
+                    ))}
+                    {pendingDesignApprover === "other" && (
+                      <input value={pendingDesignApproverOther} onChange={(e) => setPendingDesignApproverOther(e.target.value)} placeholder="Onaylayan kişi adı" className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-[13px] font-bold outline-none focus:bg-white focus:border-emerald-300" />
+                    )}
+                  </div>
+                  <div className="flex gap-2 justify-end">
+                    <button type="button" onClick={() => { setPendingDesignSentRecord(null); setPendingDesignApprover(""); setPendingDesignApproverOther(""); }} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 text-[12px] font-black uppercase">Vazgeç</button>
+                    <button type="button" disabled={!(pendingDesignApprover && (pendingDesignApprover !== "other" || pendingDesignApproverOther.trim()))} onClick={confirmDesignSentApproval} className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-[12px] font-black uppercase disabled:opacity-50 disabled:cursor-not-allowed">Onayla</button>
+                  </div>
+                </div>
+              </div>
+            )}
+            {showSummaryModal && (
+              <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowSummaryModal(false)} />
+                <div className="relative bg-white w-full max-w-[96vw] lg:max-w-6xl rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+                  <div className="p-6 border-b flex justify-between items-center bg-indigo-600 text-white">
+                    <div className="flex items-center gap-3"><ClipboardList size={28} /><div><h2 className="text-xl font-black uppercase tracking-tight">Günün Özeti</h2><p className="text-[10px] font-bold opacity-80 uppercase tracking-widest">2026 Aylık İşlem Günlüğü</p></div></div>
+                    <button onClick={() => setShowSummaryModal(false)} className="p-2 hover:bg-white/20 rounded-full transition-colors"><X size={24} /></button>
+                  </div>
+                  <div className="p-6 max-h-[72vh] overflow-y-auto custom-scrollbar space-y-3 bg-slate-50/30">
+                    {summaryMonthKeys.map((monthKey) => {
+                      const rows = summaryByMonth[monthKey] || [];
+                      const isOpen = !!openSummaryMonths[monthKey];
+                      return (
+                        <section key={monthKey} className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => setOpenSummaryMonths((p) => ({ ...p, [monthKey]: !p[monthKey] }))}
+                            className="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 transition-colors flex items-center justify-between"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-black uppercase tracking-wide text-indigo-700">{getMonthTitle(monthKey)}</span>
+                              <span className="text-[9px] font-black px-2 py-1 rounded-full bg-indigo-100 text-indigo-700">{rows.length}</span>
+                            </div>
+                            {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          </button>
+                          {isOpen && (
+                            <div className="p-3">
+                              <div className="space-y-2 max-h-[36vh] md:max-h-[40vh] overflow-y-auto custom-scrollbar summary-month-scroll pr-1">
+                                {rows.length > 0 ? rows.map((l, i) => (
+                                  <div key={`${monthKey}-${i}`} className="flex gap-3 items-center bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                                    <div className={`p-1.5 rounded-lg ${l.type === "add" ? "bg-emerald-50 text-emerald-600" : l.type === "delete" ? "bg-rose-50 text-rose-600" : l.type === "restore" ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"}`}>{l.type === "add" ? <PlusCircle size={14} /> : l.type === "delete" ? <Trash2 size={14} /> : l.type === "restore" ? <PlusCircle size={14} /> : <RefreshCw size={14} />}</div>
+                                    <p className={`text-[10px] font-bold flex-1 ${l.type === "delete" ? "text-rose-700" : l.type === "restore" ? "text-emerald-700" : "text-slate-700"}`}><span className="text-indigo-600 font-black">{String(l.user || "")}</span>, <span className="font-black underline">{String(l.company || "")}</span> {l.type === "add" ? "ekledi." : l.type === "delete" ? "sildi/çıkarttı." : l.type === "restore" ? "yeniden ekledi." : "güncelledi."} {!!l.symposia && <span className="text-[9px] text-slate-500"> ({String(l.symposia)})</span>}</p>
+                                    <span className="text-[8px] font-black text-slate-300 shrink-0">{String(l.time || "")}</span>
+                                  </div>
+                                )) : <p className="text-center text-[10px] font-bold text-slate-300 italic py-2">Bu ay için işlem kaydı yok.</p>}
+                              </div>
+                            </div>
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                  <div className="p-4 bg-slate-50 border-t flex justify-center"><button onClick={() => setShowSummaryModal(false)} className="px-8 py-2 bg-slate-900 text-white rounded-xl font-black text-[10px] uppercase tracking-widest">Kapat</button></div>
+                </div>
+              </div>
+            )}
+
+            <div className="max-w-[1700px] mx-auto p-4 md:p-8 xl:p-10">
+              <div className="flex justify-center mb-10">
+                <div className="flex flex-col items-center">
+                  <div className="bg-[#d33a2a] w-36 h-36 md:w-40 md:h-40 flex items-end justify-center pb-3 shadow-2xl rounded-sm"><span className="text-white text-4xl font-black tracking-tight mb-1">FORUM</span></div>
+                  <div className="mt-2 text-[#d33a2a] text-base font-bold tracking-[0.2em] uppercase text-center">incentive designer</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-10 items-stretch">
+                <div className="xl:col-span-5 xl:sticky xl:top-8 xl:min-h-[78vh] flex flex-col gap-5">
+                  <div className="bg-white p-7 rounded-[2rem] shadow-sm border border-indigo-100 mb-2 space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <button type="button" onClick={handleOpenSummaryModal} className={`w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl text-[12px] font-black uppercase tracking-wide border shadow-md transition-all ${hasRecentDelete ? "bg-rose-50 text-rose-700 border-rose-300 animate-pulse" : "bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700"}`}><ClipboardList size={18} /> Günün Özeti</button>
+                      <button type="button" onClick={exportExcel} className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl text-[12px] font-black uppercase tracking-wide bg-slate-900 text-white border border-slate-900 hover:bg-slate-800 shadow-md transition-all"><FileSpreadsheet size={18} /> Excel İndir</button>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="bg-indigo-600 p-3 rounded-2xl text-white shadow-xl"><FileSpreadsheet size={24} /></div>
+                      <div className="flex-1">
+                        <h1 className="text-sm font-black text-slate-800 tracking-tight uppercase">2026 SEMPOZYUM PORTALİ</h1>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Hızlı İşlemler</p>
+                      </div>
+                      <button type="button" onClick={populateTestRecord} disabled={isPopulating} className="text-[9px] font-black uppercase bg-emerald-50 text-emerald-700 px-4 py-2.5 rounded-xl border border-emerald-200 hover:bg-emerald-100 transition-all flex items-center gap-2 disabled:opacity-50"><PlusCircle size={13} /> {isPopulating ? "Dolduruluyor..." : "Test Verisi Ekle"}</button>
+                    </div>
+                  </div>
+                  <div className="bg-white p-4 rounded-[1.5rem] border border-slate-200">
+                    <button type="button" onClick={() => setIsFormOpen((p) => !p)} className={`w-full px-5 py-4 rounded-2xl text-[12px] font-black uppercase tracking-wide border transition-all flex items-center justify-center gap-3 shadow-lg ${isFormOpen ? "bg-slate-100 text-slate-700 border-slate-300" : "bg-gradient-to-r from-indigo-600 to-indigo-500 text-white border-indigo-700 hover:from-indigo-700 hover:to-indigo-600"}`}>
+                      {isFormOpen ? <ChevronUp size={18} /> : <PlusCircle size={18} />} {isFormOpen ? "Yeni Firma Formunu Kapat" : "Yeni Firma Ekle"}
+                    </button>
+                  </div>
+
+                  {isFormOpen && <form onSubmit={handleUpdate} className="space-y-3">
+                    <div className={`bg-white rounded-[2rem] border-2 transition-all overflow-hidden ${activeAccordion === "firma" ? "border-indigo-500 shadow-xl" : "border-slate-100"}`}>
+                      <button type="button" onClick={() => setActiveAccordion(activeAccordion === "firma" ? "" : "firma")} className="w-full p-5 flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition-colors">
+                        <div className="flex items-center gap-3"><Building2 size={18} className={activeAccordion === "firma" ? "text-indigo-600" : "text-slate-400"} /><span className="text-xs font-black uppercase">Firma & Sempozyum</span></div>
+                        {activeAccordion === "firma" ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      </button>
+
+                      {activeAccordion === "firma" && (
+                        <div className="p-5 space-y-4 animate-in slide-in-from-top-2">
+                          {editingId && (
+                            <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-2">
+                              <label className="text-[9px] font-black text-amber-700 uppercase flex items-center gap-2"><UserCheck size={12} /> Kaydı Güncelleyen</label>
+                              <input required placeholder="Adınız Soyadınız" className="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white font-bold text-xs outline-none" value={editingUpdater} onChange={(e) => setEditingUpdater(e.target.value)} />
+                              <input placeholder="Kısa Not (Opsiyonel)" className="w-full px-3 py-2 rounded-lg border border-amber-100 bg-amber-50/50 text-[10px] italic outline-none" value={editingUpdateNote} onChange={(e) => setEditingUpdateNote(e.target.value)} />
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <input required placeholder="Firma Adı *" className="col-span-2 w-full px-4 py-3 rounded-xl border bg-slate-50 outline-none text-xs font-bold focus:bg-white" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} />
+                            <input placeholder="Marka Adı" className="col-span-2 w-full px-4 py-3 rounded-xl border bg-slate-50 outline-none text-xs font-bold focus:bg-white" value={formData.brandName} onChange={(e) => setFormData({ ...formData, brandName: e.target.value })} />
+                            <input placeholder="Yetkili Kişi" className="w-full px-4 py-3 rounded-xl border bg-slate-50 text-xs font-bold" value={formData.contactPerson} onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })} />
+                            <input placeholder="Telefon No" className="w-full px-4 py-3 rounded-xl border bg-slate-50 text-xs font-bold" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
+                            <input placeholder="E-posta" className="col-span-2 w-full px-4 py-3 rounded-xl border bg-slate-50 text-xs font-bold focus:bg-white" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                          </div>
+
+                          <select required className="w-full px-4 py-3 rounded-xl border bg-slate-50 font-black text-xs cursor-pointer" value={formData.consultant} onChange={(e) => setFormData({ ...formData, consultant: e.target.value })}>
+                            <option value="">Sempozyum Danışmanı Seçin *</option>
+                            {consultantOptions.map((c) => (<option key={c} value={c}>{c}</option>))}
+                          </select>
+
+                          {formData.consultant === "Diğer" && (<input required placeholder="Diğer Danışman Adı" className="w-full px-4 py-3 rounded-xl border border-indigo-200 text-xs font-bold" value={formData.otherConsultant} onChange={(e) => setFormData({ ...formData, otherConsultant: e.target.value })} />)}
+
+                          <div className="pt-4 border-t space-y-3 max-h-[350px] overflow-y-auto custom-scrollbar">
+                            {Object.keys(symposiumOptions).map((id) => {
+                              const symp = symposiumOptions[id]; const isMulti = symp.multi;
+                              const active = isMulti ? formData.symposia[`${id}_status`] === "Katılıyor" : formData.symposia[id] === "Katılıyor";
+                              const selectedCount = isMulti ? (formData.symposia?.[id] || []).length : 0;
+                              return (
+                                <div key={id} className={`p-3 rounded-xl border transition-all ${active ? "bg-indigo-50 border-indigo-200 shadow-sm" : "bg-slate-50 border-slate-100"}`}>
+                                  <div className="flex justify-between items-center mb-2"><p className="text-[9px] font-black text-indigo-600 uppercase">{symp.title}</p><div className="flex gap-3"><label className="flex items-center gap-1 text-[9px] font-black cursor-pointer"><input type="radio" className="accent-indigo-600" checked={active} onChange={() => isMulti ? setFormData({ ...formData, symposia: { ...formData.symposia, [`${id}_status`]: "Katılıyor" } }) : setNonMultiParticipation(id, true)} /> Evet</label><label className="flex items-center gap-1 text-[9px] font-black cursor-pointer opacity-40"><input type="radio" className="accent-slate-400" checked={!active} onChange={() => isMulti ? setFormData({ ...formData, symposia: { ...formData.symposia, [`${id}_status`]: "Katılmıyor", [id]: [] }, sponsorshipData: { ...(formData.sponsorshipData || {}), [id]: "" } }) : setNonMultiParticipation(id, false)} /> Hayır</label></div></div>
+                                  {active && (
+                                    <div className="pt-2 border-t border-indigo-100 space-y-2">
+                                      {isMulti ? symp.options.map((opt) => {
+                                        const itm = (formData.symposia[id] || []).find((x) => x.name === opt);
+                                        return (
+                                          <div key={opt} className="space-y-1 ml-1"><label className="flex items-center gap-2 text-[10px] font-bold"><input type="checkbox" className="rounded accent-indigo-600" checked={!!itm} onChange={(e) => handleBranşToggle(id, opt, e.target.checked)} /> {opt}</label>
+                                            {itm && (<div className="ml-4 grid grid-cols-2 gap-1 animate-in fade-in zoom-in-95"><select className="text-[9px] font-bold border rounded p-1.5" value={itm.m2} onChange={(e) => setFormData({ ...formData, symposia: { ...formData.symposia, [id]: formData.symposia[id].map((x) => (x.name === opt ? { ...x, m2: e.target.value, customM2: e.target.value === "Özel Ölçü" ? x.customM2 : "" } : x)) } })}>{m2Options.map((m) => (<option key={m} value={m}>{m}</option>))}</select><input placeholder="Stant No" className="text-[9px] border rounded p-1.5 font-bold uppercase" value={itm.standNo || ""} onChange={(e) => { const val = e.target.value.toUpperCase(); setFormData(p => ({...p, symposia: {...p.symposia, [id]: p.symposia[id].map(x => x.name === opt ? {...x, standNo: val} : x)}})); }} />{itm.m2 === "Özel Ölçü" && <input placeholder="Özel Ölçü (örn: 3x5m)" className="col-span-2 text-[9px] border rounded p-1.5 font-bold" value={itm.customM2 || ""} onChange={(e) => setFormData(p => ({...p, symposia: {...p.symposia, [id]: p.symposia[id].map(x => x.name === opt ? {...x, customM2: e.target.value} : x)}}))} />}</div>)}
+                                          </div>
+                                        );
+                                      }) : (
+                                        <div className="grid grid-cols-2 gap-1.5"><select className="text-[10px] font-bold border rounded p-2" value={formData.m2Data[id] || "6m2"} onChange={(e) => setFormData({ ...formData, m2Data: { ...formData.m2Data, [id]: e.target.value }, customM2Data: { ...formData.customM2Data, [id]: e.target.value === "Özel Ölçü" ? (formData.customM2Data?.[id] || "") : "" } })}>{m2Options.map((m) => (<option key={m} value={m}>{m}</option>))}</select><input placeholder="Stant No" className="text-[10px] border rounded p-2 font-bold uppercase" value={formData.standNoData[id] || ""} onChange={(e) => { const val = e.target.value.toUpperCase(); setFormData(p => ({...p, standNoData: {...p.standNoData, [id]: val}})); }} />{formData.m2Data[id] === "Özel Ölçü" && <input placeholder="Özel Ölçü (örn: 3x5m)" className="col-span-2 text-[10px] border rounded p-2 font-bold" value={formData.customM2Data?.[id] || ""} onChange={(e) => setFormData(p => ({...p, customM2Data: {...p.customM2Data, [id]: e.target.value}}))} />}</div>
+                                      )}
+                                      <input placeholder="Sponsorluk Bilgisi" className="w-full text-[10px] border rounded p-2 font-bold" value={formData.sponsorshipData?.[id] || ""} onChange={(e) => setFormData((p) => ({ ...p, sponsorshipData: { ...(p.sponsorshipData || {}), [id]: e.target.value } }))} />
+                                      {isMulti && selectedCount > 1 && (
+                                        <div className="w-full p-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-[10px] font-bold">
+                                          Aynı kategoride birden fazla alt sempozyum başlığına katılım var. Doğruluğundan emin olun.
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {["tasarim", "malzeme", "ozel"].map((sec) => (
+                      <div key={sec} className={`bg-white rounded-[1.5rem] border-2 transition-all overflow-hidden ${activeAccordion === sec ? "border-indigo-500" : "border-slate-100"}`}>
+                        <button type="button" onClick={() => setActiveAccordion(activeAccordion === sec ? "" : sec)} className="w-full p-4 flex justify-between items-center bg-slate-50 hover:bg-slate-100 transition-colors">
+                          <div className="flex items-center gap-3">{sec === "tasarim" && <Palette size={16} className="text-rose-500" />}{sec === "malzeme" && <Box size={16} className="text-emerald-500" />}{sec === "ozel" && <Zap size={16} className="text-amber-500" />}<span className="text-xs font-black uppercase">{sec === "tasarim" ? "Tasarım" : sec === "malzeme" ? "Malzeme" : "Özel İstekler"}</span></div>
+                          {activeAccordion === sec ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                        </button>
+                        {activeAccordion === sec && (
+                          <div className="p-4 space-y-4 animate-in slide-in-from-top-2">
+                            {sec === "malzeme" && (<div className="space-y-4"><div className="grid grid-cols-1 md:grid-cols-3 gap-2">{[{ label: "Backdrop", key: "backdrop", std: 1, tone: "indigo" }, { label: "Banko", key: "banko", std: 1, tone: "emerald" }, { label: "Masa Sandalye (1+3)", key: "tableSet", std: 1, tone: "amber" }].map((m) => { const isExtra = (formData.materialData?.[m.key] ?? m.std) > m.std; const toneCls = m.tone === "indigo" ? "border-indigo-200 text-indigo-700 bg-indigo-50/60" : m.tone === "emerald" ? "border-emerald-200 text-emerald-700 bg-emerald-50/60" : "border-amber-200 text-amber-700 bg-amber-50/60"; return (<div key={m.key} className={`text-center space-y-1 rounded-xl border p-2 ${isExtra ? toneCls : "border-slate-100 bg-white"}`}><label className={`text-[8px] font-black uppercase leading-none ${isExtra ? "" : "text-slate-500"}`}>{m.label}</label><select className={`w-full p-2 rounded-lg border-2 text-[10px] font-black ${isExtra ? toneCls : "bg-white border-slate-200 text-slate-700"}`} value={formData.materialData?.[m.key] ?? m.std} onChange={(e) => setFormData({ ...formData, materialData: { ...formData.materialData, [m.key]: parseInt(e.target.value, 10) } })}>{[...Array(10).keys()].map((n) => (<option key={n} value={n}>{n} {n > m.std ? "(+)" : ""}</option>))}</select></div>); })}</div><textarea className="w-full p-3 rounded-xl border bg-slate-50 text-[10px] font-bold min-h-[60px]" value={formData.materialData?.extra || ""} onChange={(e) => setFormData({ ...formData, materialData: { ...formData.materialData, extra: e.target.value } })} placeholder="Ekstra malzeme detayları..." /></div>)}
+                            {sec === "tasarim" && (<div className="space-y-4">
+                              <div className="rounded-2xl border border-indigo-100 bg-white/80 p-3">
+                                <p className="text-[10px] font-black text-indigo-700 mb-2">Tasarım Seçimi</p>
+                                <div className="grid gap-2">
+                                  {[{ id: "unknown", label: "Bilgi Yok" }, { id: "same", label: "Tüm sempozyumlarda aynı tasarım kullanılacak" }, { id: "different", label: "Sempozyumlar özelinde farklı tasarımlar kullanılacak" }].map((m) => (
+                                    <label key={m.id} className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${formData.designMode === m.id ? "bg-indigo-600 text-white border-indigo-600 shadow-md" : "bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-200"}`}>
+                                      <span className="text-[11px] font-bold">{m.label}</span>
+                                      <input type="radio" checked={formData.designMode === m.id} onChange={() => setFormData({ ...formData, designMode: m.id })} className="accent-indigo-600 w-4 h-4" />
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="rounded-2xl border border-emerald-100 bg-white/80 p-3">
+                                <p className="text-[10px] font-black text-emerald-700 mb-2">Tasarım Sorumlusu</p>
+                                <div className="grid gap-2">
+                                  {["unknown", "firm", "creative-resize", "creative-full"].map((id) => (
+                                    <label key={id} className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${formData.designerInfo === id ? "bg-emerald-600 text-white border-emerald-600 shadow-md" : "bg-slate-50 border-slate-200 text-slate-700 hover:border-emerald-200"}`}>
+                                      <span className="text-[11px] font-bold">{id === "unknown" ? "Bilgi Yok" : id === "firm" ? "Firma hazırlayacak" : id === "creative-resize" ? "Colorum (Boyutlandırma)" : "Colorum (Sıfırdan)"}</span>
+                                      <input type="radio" checked={formData.designerInfo === id} onChange={() => setFormData({ ...formData, designerInfo: id })} className="accent-emerald-600 w-4 h-4" />
+                                    </label>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>)}
+                            {sec === "ozel" && (<textarea className="w-full p-3 rounded-xl border bg-white text-[10px] font-bold min-h-[100px] shadow-inner" value={formData.specialRequests} onChange={(e) => setFormData({ ...formData, specialRequests: e.target.value })} placeholder="Örn: Elektrik ihtiyacı, konum tercihi..." />)}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+
+                    <div className="sticky bottom-0 pt-4 bg-gradient-to-t from-[#f1f5f9] to-transparent pb-4 z-10">
+                      {!!summaryText && (<div className="bg-slate-900 text-white p-3 rounded-xl text-[9px] font-black uppercase mb-3 shadow-lg flex items-center gap-2"><Sparkles size={12} className="text-emerald-400" />{String(summaryText)}</div>)}
+                      {editingId ? (
+                        <div className="grid grid-cols-2 gap-2">
+                          <button type="submit" className="w-full py-5 rounded-2xl font-black text-base shadow-2xl text-white transition-all uppercase tracking-widest border-b-4 flex items-center justify-center gap-3 active:scale-[0.98] bg-amber-500 hover:bg-amber-600 border-amber-700"><RefreshCw size={20} /> Güncellemeyi Kaydet</button>
+                          <button type="button" onClick={cancelEdit} className="w-full py-5 rounded-2xl font-black text-base shadow-xl text-white transition-all uppercase tracking-widest border border-rose-700 bg-rose-600 hover:bg-rose-700">Güncellemeden Vazgeç</button>
+                        </div>
+                      ) : (
+                        <button type="submit" className="w-full py-5 rounded-2xl font-black text-base shadow-2xl text-white transition-all uppercase tracking-widest border-b-4 flex items-center justify-center gap-3 active:scale-[0.98] bg-indigo-600 hover:bg-indigo-700 border-indigo-900"><CheckCircle2 size={20} /> Kaydı Tamamla</button>
+                      )}
+                    </div>
+                  </form>}
+                </div>
+
+                <div className="xl:col-span-7 xl:min-h-[78vh] space-y-5">
+                  <div className="sticky top-4 z-40 bg-white/80 backdrop-blur-md p-5 rounded-[2.5rem] shadow-xl border border-slate-200 space-y-4">
+                    <div className="flex justify-between items-center"><span className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2"><ListFilter size={14} className="text-indigo-600" />Listelenen: <span className="text-indigo-600 text-sm">{activeBoard === "tasarim" ? designFilteredRecords.length : gatedFilteredRecordsCount} / {records.length}</span></span></div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => { setActiveBoard("kayitlar"); setDesignStageFilter("Hepsi"); setFilterDesignMode("Hepsi"); setFilterDesignerInfo("Hepsi"); setFilterPrintApprover("Hepsi"); }} className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase border transition-all ${activeBoard === "kayitlar" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-500 border-slate-200"}`}>Kayıtlar</button>
+                      <button type="button" onClick={() => setActiveBoard("tasarim")} className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase border transition-all ${activeBoard === "tasarim" ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-500 border-slate-200"}`}>Tasarımlar</button>
+                    </div>
+                    {activeBoard === "kayitlar" && (
+                      <div className="space-y-2">
+                        <div className="text-[9px] font-black uppercase tracking-wide text-slate-400 text-center">Sempozyum Seçimi</div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                          <button type="button" onClick={() => { setSelectedSymposiumBox("all"); setFilterSymposium("Hepsi"); }} className={`text-left p-3 rounded-xl border transition-all ${selectedSymposiumBox === "all" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}`}><div className="text-[10px] font-black uppercase">Tümü</div><div className="text-[10px] font-bold opacity-90">Karışık Liste</div></button>
+                          {Object.values(symposiumOptions).map((s) => (
+                            <button key={s.id} type="button" onClick={() => { setSelectedSymposiumBox(s.id); setFilterSymposium(s.id); }} className={`text-left p-3 rounded-xl border transition-all ${selectedSymposiumBox === s.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}`}>
+                              <div className="text-[10px] font-black uppercase">{s.code}</div>
+                              <div className="text-[10px] font-bold leading-tight">{s.title}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {activeBoard === "kayitlar" && selectedSymposiumBox !== "none" && <>
+                      <div className="text-[9px] font-black uppercase tracking-wide text-slate-400 text-center">Zaman Filtreleri</div>
+                      <div className="flex flex-wrap justify-center gap-1.5">
+                        {[{ id: "Revize", label: "REVİZE", icon: <RefreshCw size={12} /> }, { id: "Bugun", label: "BUGÜN", icon: <Sparkles size={12} /> }, { id: "BuHafta", label: "BU HAFTA", icon: <Calendar size={12} /> }, { id: "Silinen", label: "SİLİNEN/ÇIKARTILAN", icon: <Trash2 size={12} /> }].map((f) => (<button key={f.id} type="button" onClick={() => setFilterTimeStatus((p) => p === f.id ? "Hepsi" : f.id)} className={`px-3 py-1.5 rounded-full text-[8px] font-black flex items-center gap-1.5 transition-all border ${filterTimeStatus === f.id ? "bg-slate-900 text-white border-slate-900 scale-105 shadow-md" : "bg-white text-slate-400 border-slate-100"}`}>{f.icon} {f.label}</button>))}
+                        <button type="button" onClick={resetAllFilters} className="px-3 py-1.5 rounded-full text-[8px] font-black flex items-center gap-1.5 transition-all border bg-white text-slate-500 border-slate-200 hover:border-indigo-300"><Layers size={12} /> Filtreleri Sıfırla</button>
+                      </div>
+                    </>}
+                    {activeBoard === "tasarim" && (
+                      <div className="space-y-2">
+                        <div className="text-[9px] font-black uppercase tracking-wide text-slate-400 text-center">Baskı Onaylayan</div>
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {[{ id: "Ceyda Öztürk", label: "Ceyda" }, { id: "Melek Karadağ", label: "Melek" }].map((f) => (
+                            <button key={f.id} type="button" onClick={() => setFilterPrintApprover((p) => p === f.id ? "Hepsi" : f.id)} className={`px-3 py-1.5 rounded-full text-[8px] font-black uppercase border transition-all ${filterPrintApprover === f.id ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-500 border-slate-200"}`}>{f.label}</button>
+                          ))}
+                        </div>
+                        <div className="text-[9px] font-black uppercase tracking-wide text-slate-400 text-center">Tasarım Süreci</div>
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {[{ id: "waiting", label: "Baskı/Tasarım Bekleniyor" }, { id: "received", label: "Firmadan Baskı Geldi" }, { id: "revised", label: "Revize Aldı" }, { id: "sent", label: "Baskıya Gönderildi" }].map((f) => (
+                            <button key={f.id} type="button" onClick={() => setDesignStageFilter((p) => p === f.id ? "Hepsi" : f.id)} className={`px-3 py-1.5 rounded-full text-[8px] font-black uppercase border transition-all ${designStageFilter === f.id ? "bg-emerald-600 text-white border-emerald-600" : "bg-white text-slate-500 border-slate-200"}`}>{f.label}</button>
+                          ))}
+                          <button type="button" onClick={() => setDesignStageFilter("Hepsi")} className="px-3 py-1.5 rounded-full text-[8px] font-black uppercase border bg-white text-slate-500 border-slate-200">Tümü</button>
+                        </div>
+                        <div className="flex justify-center">
+                          <button type="button" onClick={exportDesignExcel} className="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-wide bg-emerald-600 text-white border border-emerald-700 hover:bg-emerald-700 shadow-sm transition-all"><FileSpreadsheet size={14} /> Tasarım Excel İndir</button>
+                        </div>
+                      </div>
+                    )}
+                    {(activeBoard === "tasarim" || selectedSymposiumBox !== "none") && <div className="relative group"><Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-indigo-500 transition-colors" size={18} /><input placeholder="Firma veya yetkili ara..." className="w-full pl-12 pr-4 py-3.5 bg-slate-50 rounded-2xl outline-none text-xs font-bold focus:bg-white border-2 border-transparent focus:border-indigo-100 transition-all shadow-inner" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>}
+                    {(activeBoard === "tasarim" || selectedSymposiumBox !== "none") && (activeBoard === "kayitlar" ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <select className="bg-slate-50 px-3 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={filterConsultant} onChange={(e) => setFilterConsultant(e.target.value)}><option value="Hepsi">Danışman</option>{consultantOptions.map((c) => (<option key={c} value={c}>{c}</option>))}</select>
+                        <select className="bg-slate-50 px-3 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={filterM2} onChange={(e) => setFilterM2(e.target.value)}><option value="Hepsi">m²</option>{m2Options.map((m) => (<option key={m} value={m}>{m}</option>))}</select>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+                        <select className="md:col-span-3 bg-slate-50 px-3 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={designApprovalSort} onChange={(e) => setDesignApprovalSort(e.target.value)}><option value="newest">Onay Tarihi: Yeni→Eski</option><option value="oldest">Onay Tarihi: Eski→Yeni</option></select>
+                        <select className="md:col-span-2 bg-slate-50 px-3 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={filterSymposium} onChange={(e) => setFilterSymposium(e.target.value)}><option value="Hepsi">Şehir</option>{Object.values(symposiumOptions).map((s) => (<option key={s.id} value={s.id}>{s.code}</option>))}</select>
+                        <select className="md:col-span-1 bg-slate-50 px-2 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={filterM2} onChange={(e) => setFilterM2(e.target.value)}><option value="Hepsi">m²</option>{m2Options.map((m) => (<option key={m} value={m}>{m}</option>))}</select>
+                        <select className="md:col-span-3 bg-slate-50 px-3 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={filterDesignMode} onChange={(e) => setFilterDesignMode(e.target.value)}><option value="Hepsi">Tasarım Seçimi</option><option value="unknown">Bilgi Yok</option><option value="same">Aynı Tasarım</option><option value="different">Farklı Tasarım</option></select>
+                        <select className="md:col-span-3 bg-slate-50 px-3 py-2.5 rounded-xl text-[9px] font-black uppercase outline-none border-2 border-transparent focus:border-indigo-100 cursor-pointer text-slate-500" value={filterDesignerInfo} onChange={(e) => setFilterDesignerInfo(e.target.value)}><option value="Hepsi">Tasarım Sorumlusu</option><option value="unknown">Bilgi Yok</option><option value="firm">Firma</option><option value="creative-resize">Colorum Boyutlandırma</option><option value="creative-full">Colorum Sıfırdan</option></select>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div ref={listContainerRef} className="space-y-4 min-h-[500px]">
+                    {loading ? (<div className="flex flex-col items-center justify-center py-20 text-slate-400 gap-3"><Clock size={40} className="animate-spin opacity-20" /><p className="text-[10px] font-black uppercase tracking-widest italic">Veriler Senkronize Ediliyor...</p></div>) : (activeBoard === "tasarim" ? displayedDesignRecords.length : gatedDisplayedRecords.length) === 0 ? (<div className="bg-white p-12 rounded-[2.5rem] border-2 border-dashed border-slate-200 text-center space-y-3"><div className="bg-slate-50 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-2"><Search size={32} className="text-slate-200" /></div><p className="text-slate-400 font-bold text-sm">{activeBoard === "kayitlar" && selectedSymposiumBox === "none" ? "Önce sempozyum seçin." : "Kayıt bulunamadı."}</p><button type="button" onClick={resetAllFilters} className="text-indigo-600 text-[10px] font-black uppercase underline">Aramayı Temizle</button></div>) : (
+                      <>
+                        {(activeBoard === "kayitlar" ? gatedDisplayedRecords : displayedDesignRecords).map((r) => {
+                          const currentStand = getStandNoDisplay(r, filterSymposium);
+                          const recordIsNew = isNewRecord(r.createdAt);
+                          const revisionCount = r.history?.length || 0;
+                          const isDetailsOpen = !!openDetailsForId[r.id];
+                          const m2Info = getM2InfoForSymposium(r, selectedSymposiumBox);
+                          const designMeta = getDesignStageMeta(r);
+                          const wf = getDesignWorkflow(r);
+                          const designMap = {
+                            unknown: "Bilgi Yok",
+                            firm: "Firma Hazırlayacak",
+                            "creative-resize": "Colorum (Boyutlandırma)",
+                            "creative-full": "Colorum (Sıfırdan)",
+                          };
+
+                          const participationDetails = [];
+                          Object.values(symposiumOptions).forEach((symp) => {
+                            if (symp.multi) {
+                              const status = r.symposia?.[`${symp.id}_status`];
+                              const list = Array.isArray(r.symposia?.[symp.id]) ? r.symposia[symp.id] : [];
+                              if (list.length > 0) {
+                                list.forEach((item) => {
+                                  participationDetails.push({
+                                    key: `${symp.id}-${item.name}`,
+                                    city: symp.code,
+                                    label: item.name,
+                                    m2: item.m2 === "Özel Ölçü" ? `Özel Ölçü (${item.customM2 || "-"})` : (item.m2 || "-"),
+                                    standNo: item.standNo || "-",
+                                    rawStandNo: item.standNo || "",
+                                  });
+                                });
+                              } else if (status === "Katılıyor") {
+                                participationDetails.push({
+                                  key: `${symp.id}-generic`,
+                                  city: symp.code,
+                                  label: "Genel Katılım",
+                                  m2: "-",
+                                  standNo: "-",
+                                  rawStandNo: "",
+                                });
+                              }
+                            } else if (r.symposia?.[symp.id] === "Katılıyor") {
+                              const rawM2 = r.m2Data?.[symp.id] || "-";
+                              participationDetails.push({
+                                key: `${symp.id}-single`,
+                                city: symp.code,
+                                label: "Katılım",
+                                m2: rawM2 === "Özel Ölçü" ? `Özel Ölçü (${r.customM2Data?.[symp.id] || "-"})` : rawM2,
+                                standNo: r.standNoData?.[symp.id] || "-",
+                                rawStandNo: r.standNoData?.[symp.id] || "",
+                              });
+                            }
+                          });
+                          participationDetails.sort((a, b) => {
+                            const ka = standSortKey(a.rawStandNo);
+                            const kb = standSortKey(b.rawStandNo);
+                            if (ka.prefix !== kb.prefix) return ka.prefix.localeCompare(kb.prefix, "tr");
+                            if (ka.num !== kb.num) return ka.num - kb.num;
+                            if (ka.rest !== kb.rest) return ka.rest.localeCompare(kb.rest, "tr");
+                            return ka.raw.localeCompare(kb.raw, "tr");
+                          });
+                          const sponsorshipSummary = (() => {
+                            if (selectedSymposiumBox && selectedSymposiumBox !== "none" && selectedSymposiumBox !== "all") {
+                              const s = symposiumOptions[selectedSymposiumBox];
+                              if (!s) return "";
+                              const val = r.sponsorshipData?.[s.id];
+                              return val ? `${s.code}: ${val}` : "";
+                            }
+                            return Object.values(symposiumOptions)
+                              .map((s) => (r.sponsorshipData?.[s.id] ? `${s.code}: ${r.sponsorshipData[s.id]}` : ""))
+                              .filter(Boolean)
+                              .join(" | ");
+                          })();
+                          const standLines = currentStand ? currentStand.split("|").map((x) => x.trim()).filter(Boolean) : [];
+                          const sponsorshipItems = sponsorshipSummary ? sponsorshipSummary.split("|").map((x) => x.trim()).filter(Boolean) : [];
+
+                          if (activeBoard === "tasarim") {
+                            return (
+                              <div key={r.id} className={`rounded-[2.5rem] p-5 md:p-6 shadow-sm border transition-all ${designMeta.card}`}>
+                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                  <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <h3 className="font-black text-slate-800 text-base tracking-tight">{String(r.company || "")}</h3>
+                                      <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-indigo-100 text-indigo-700">{m2Info.label}</span>
+                                      <span className={`px-2 py-0.5 rounded-lg text-[9px] font-black ${designMeta.tag}`}>{designMeta.label}</span>
+                                      {r.lifecycleStatus === "Yeniden Eklendi" && <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-emerald-500 text-white animate-pulse">TEKRAR EKLENDİ</span>}
+                                    </div>
+                                    <div className="mt-1 text-[10px] font-bold text-slate-500 flex flex-wrap gap-3">
+                                      <span><Users size={12} /> {String(r.contactPerson || "-")}</span>
+                                      <span><Phone size={12} /> {String(r.phone || "-")}</span>
+                                      <span><Calendar size={12} /> {Number(r.totalParticipation ?? 0)} KATILIM</span>
+                                      <span><Clock size={12} /> {String(r.timestamp || "")}</span>
+                                    </div>
+                                  </div>
+                                  {wf.sent && (
+                                    <div className="shrink-0 rounded-xl border border-emerald-200 bg-white px-3 py-2 min-w-[220px]">
+                                      <div className="text-[8px] font-black text-emerald-700 uppercase">Baskı Onay</div>
+                                      <div className="text-[10px] font-black text-slate-700 mt-1">{wf.sentAt ? formatTrDate(wf.sentAt) : "-"}</div>
+                                      <div className="text-[10px] font-bold text-emerald-700 mt-1">Onaylayan: {wf.sentApprovedBy || "-"}</div>
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                                  {[{ key: "waiting", label: "Baskı/Tasarım Bekleniyor" }, { key: "received", label: "Firmadan Baskı Geldi" }, { key: "revised", label: "Revize Aldı" }, { key: "sent", label: "Baskıya Gönderildi" }].map((s) => (
+                                    <label key={`${r.id}-${s.key}`} className="flex items-center gap-2 p-2 rounded-lg border border-slate-200 bg-white text-[10px] font-black">
+                                      <input type="checkbox" className="accent-indigo-600" checked={!!wf[s.key]} onChange={(e) => { if (s.key === "sent" && e.target.checked) openDesignSentApproval(r); else updateDesignWorkflow(r, s.key, e.target.checked); }} />
+                                      <span>{s.label}</span>
+                                    </label>
+                                  ))}
+                                </div>
+                                <div className="mt-3 text-[10px] font-bold text-slate-700">
+                                  <div>Tasarım Seçimi: {r.designMode === "same" ? "Tüm sempozyumlarda aynı tasarım" : r.designMode === "different" ? "Sempozyum bazlı farklı tasarım" : "Bilgi Yok"}</div>
+                                  <div>Tasarım Sorumlusu: {designMap[r.designerInfo] || "-"}</div>
+                                  <div>Stant No: {currentStand || "-"}</div>
+                                </div>
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div key={r.id} className="bg-white rounded-[2.5rem] p-5 md:p-6 shadow-sm border border-slate-100 hover:shadow-2xl hover:-translate-y-1 transition-all group relative overflow-hidden animate-in fade-in">
+                              <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                                <div className="flex-1 w-full">
+                                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 mb-2">
+                                    <div className="min-w-0">
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <h3 className="font-black text-slate-800 text-base tracking-tight truncate max-w-[240px] md:max-w-sm">{String(r.company || "")}</h3>
+                                        <span className="px-2 py-0.5 rounded-lg text-[9px] font-black bg-indigo-100 text-indigo-700">{m2Info.label}</span>
+                                        {recordIsNew && <span className="flex items-center gap-1 bg-emerald-500 text-white px-2.5 py-1 rounded-lg text-[9px] font-black animate-pulse"><Sparkles size={10} /> YENİ</span>}
+                                        {revisionCount > 0 && <span className="flex items-center gap-1 bg-amber-500 text-white px-2.5 py-1 rounded-lg text-[9px] font-black"><RefreshCw size={10} /> REVİZE {revisionCount}</span>}
+                                      </div>
+                                      {!!sponsorshipItems.length && (
+                                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] leading-tight">
+                                          {sponsorshipItems.map((sp, idx) => {
+                                            const parts = sp.split(":");
+                                            const code = (parts[0] || "").trim();
+                                            const value = (parts.slice(1).join(":") || "").trim();
+                                            return (
+                                              <div key={`${sp}-${idx}`} className="inline-flex items-center">
+                                                <span className="text-amber-500 font-black mr-1">▸</span>
+                                                <span className="font-black text-slate-700">{code}:</span>{" "}
+                                                <span className="font-medium text-slate-500">{value}</span>
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 min-w-[180px]">
+                                      <div className="text-[8px] font-black text-slate-500 uppercase">Stant No</div>
+                                      <div className="text-[9px] text-indigo-700 leading-tight flex flex-wrap gap-x-2 gap-y-1">
+                                        {standLines.length > 0 ? standLines.map((line, idx) => {
+                                          const parts = line.split(":");
+                                          const code = (parts[0] || "").trim();
+                                          const value = (parts.slice(1).join(":") || "").trim();
+                                          return (
+                                            <div key={`${line}-${idx}`} className="break-words">
+                                              <span className="font-black">{code}:</span>{" "}
+                                              <span className="font-medium">{value}</span>
+                                            </div>
+                                          );
+                                        }) : <div className="font-medium text-slate-400">-</div>}
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[9px] text-slate-400 font-bold uppercase tracking-tight">
+                                    <span className="flex items-center gap-1.5"><Users size={12} /> {String(r.contactPerson || "-")}</span>
+                                    <span className="flex items-center gap-1.5 text-indigo-400"><Phone size={12} /> {String(r.phone || "-")}</span>
+                                    <span className="flex items-center gap-1.5 font-black text-indigo-500"><Calendar size={12} /> {Number(r.totalParticipation ?? 0)} KATILIM</span>
+                                    <span className="flex items-center gap-1.5 text-emerald-500 font-black"><UserCheck size={12} /> {String(r.finalConsultant || "")}</span>
+                                    <span className="flex items-center gap-1.5 text-slate-300"><Clock size={12} /> {String(r.timestamp || "")}</span>
+                                    {revisionCount > 0 && <span className="flex items-center gap-1.5 text-amber-600 font-black"><RefreshCw size={12} /> REVİZE ALDI</span>}
+                                  </div>
+
+                                  {isDetailsOpen && <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 pt-3 border-t border-slate-50">
+                                    <div className="md:col-span-2 bg-indigo-50/60 p-3 rounded-xl border border-indigo-100">
+                                      <div className="text-[8px] font-black uppercase text-indigo-700 mb-2 flex items-center gap-1"><Eye size={10} /> Sempozyum Detayı</div>
+                                      {participationDetails.length > 0 ? (
+                                        <div className="space-y-1">
+                                          {participationDetails.map((p) => (
+                                            <div key={p.key} className="text-[10px] font-bold text-slate-700">
+                                              <span className="text-indigo-700 font-black">{p.city}</span> / {p.label} • m²: <span className={`font-black ${String(p.m2).includes("Özel Ölçü") ? "text-rose-600" : ""}`}>{p.m2}</span> • Stant No: <span className="font-black">{p.standNo}</span>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      ) : (
+                                        <div className="text-[10px] font-bold text-slate-400 italic">Katılım detayı yok.</div>
+                                      )}
+                                    </div>
+
+                                    <div className="md:col-span-2 flex flex-wrap gap-1.5">
+                                      <button type="button" onClick={() => setShowDesignForId((p) => ({ ...p, [r.id]: !p[r.id] }))} className={`px-3 py-1.5 rounded-xl text-[8px] font-black uppercase flex items-center gap-1.5 transition-all ${showDesignForId[r.id] ? "bg-rose-600 text-white shadow-md scale-105" : "bg-slate-50 text-slate-500 hover:bg-slate-100"}`}><Palette size={10} /> Tasarım</button>
+                                      <button type="button" onClick={() => setShowMaterialsForId((p) => ({ ...p, [r.id]: !p[r.id] }))} className={`px-3 py-1.5 rounded-xl text-[8px] font-black uppercase flex items-center gap-1.5 transition-all ${showMaterialsForId[r.id] ? "bg-emerald-600 text-white shadow-md scale-105" : "bg-slate-50 text-slate-500 hover:bg-slate-100"}`}><Box size={10} /> Malzeme</button>
+                                      <button type="button" onClick={() => setShowRequestsForId((p) => ({ ...p, [r.id]: !p[r.id] }))} className={`px-3 py-1.5 rounded-xl text-[8px] font-black uppercase flex items-center gap-1.5 transition-all ${showRequestsForId[r.id] ? "bg-amber-600 text-white shadow-md scale-105" : "bg-slate-50 text-slate-500 hover:bg-slate-100"}`}><Zap size={10} /> Özel İstek</button>
+                                    </div>
+
+                                    {showDesignForId[r.id] && (
+                                      <div className="md:col-span-2 bg-rose-50/60 p-3 rounded-xl border border-rose-100 animate-in slide-in-from-top-1">
+                                        <div className="text-[8px] font-black uppercase text-rose-700 mb-1 flex items-center gap-1"><Palette size={10} /> Tasarım Detayı</div>
+                                        <div className="text-[10px] font-bold text-slate-700">Sorumlu: {designMap[r.designerInfo] || "-"}</div>
+                                      </div>
+                                    )}
+
+                                    {showMaterialsForId[r.id] && (
+                                      <div className="md:col-span-2 bg-emerald-50/60 p-3 rounded-xl border border-emerald-100 animate-in slide-in-from-top-1">
+                                        <div className="text-[8px] font-black uppercase text-emerald-700 mb-1 flex items-center gap-1"><Box size={10} /> Malzeme</div>
+                                        <div className="text-[10px] font-bold text-slate-700">Backdrop: toplam {Number(r.materialData?.backdrop ?? 1)} / ekstra +{Math.max(0, Number(r.materialData?.backdrop ?? 1) - 1)}</div>
+                                        <div className="text-[10px] font-bold text-slate-700">Banko: toplam {Number(r.materialData?.banko ?? 1)} / ekstra +{Math.max(0, Number(r.materialData?.banko ?? 1) - 1)}</div>
+                                        <div className="text-[10px] font-bold text-slate-700">Masa Sandalye (1+3): toplam {Number(r.materialData?.tableSet ?? 1)} / ekstra +{Math.max(0, Number(r.materialData?.tableSet ?? 1) - 1)}</div>
+                                        <div className="text-[10px] font-bold text-emerald-700">{Math.max(0, Number(r.materialData?.backdrop ?? 1) - 1) > 0 ? `Ekstra backdrop var (+${Math.max(0, Number(r.materialData?.backdrop ?? 1) - 1)})` : "Ekstra backdrop yok."} {Math.max(0, Number(r.materialData?.banko ?? 1) - 1) > 0 ? `Ekstra banko var (+${Math.max(0, Number(r.materialData?.banko ?? 1) - 1)})` : "Ekstra banko yok."}</div>
+                                        <div className="text-[10px] font-bold text-emerald-800 italic">Detay: {String(r.materialData?.extra || "Ekstra malzeme yok.")}</div>
+                                      </div>
+                                    )}
+
+                                    {showRequestsForId[r.id] && (
+                                      <div className="md:col-span-2 bg-amber-50 p-3 rounded-xl border border-amber-100 animate-in slide-in-from-top-1">
+                                        <div className="text-[8px] font-black uppercase text-amber-700 mb-1 flex items-center gap-1"><Zap size={10} /> Özel İstekler</div>
+                                        <div className="text-[10px] font-bold text-amber-900">{String(r.specialRequests || "Özel istek yok.")}</div>
+                                      </div>
+                                    )}
+                                  </div>}
+                                  {isDetailsOpen && expandedHistory === r.id && (<div className="mt-3 border-t pt-3 space-y-3 animate-in fade-in">{r.history && Array.isArray(r.history) && r.history.length > 0 ? r.history.map((h, idx) => (<div key={idx} className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-[9px]"><div className="flex justify-between mb-2"><span className="font-black text-indigo-600 uppercase flex items-center gap-1"><UserCheck size={10}/> {String(h.updater || "")}</span><span className="text-slate-400 font-bold">{String(h.date || "")}</span></div>{Array.isArray(h.autoSummary) && h.autoSummary.length > 0 && (<div className="mb-2 space-y-1">{h.autoSummary.map((d, i) => (<div key={i} className="text-slate-600 font-bold leading-snug">• {getChangeNarrative(d)}</div>))}</div>)}{!!h.updateNote && <div className="italic text-slate-500 font-bold bg-white p-1.5 rounded border border-slate-100">"{String(h.updateNote)}"</div>}</div>)) : <p className="text-[9px] italic text-slate-300 text-center">Değişiklik geçmişi henüz yok.</p>}</div>)}
+                                </div>
+                                <div className="flex flex-row md:flex-col gap-2 items-center shrink-0">
+                                  <div className="relative group/toggle">
+                                    <button type="button" aria-label={isDetailsOpen ? "Detayı Kapat" : "Detayı Aç"} onClick={() => setOpenDetailsForId((p) => ({ ...p, [r.id]: !p[r.id] }))} className={`p-3 rounded-xl transition-all border ${isDetailsOpen ? "bg-indigo-600 text-white border-indigo-600 shadow-md" : "bg-white text-indigo-500 border-indigo-200 hover:bg-indigo-50"}`}>{isDetailsOpen ? <X size={20} /> : <PlusCircle size={20} />}</button>
+                                    <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover/toggle:opacity-100 transition-opacity">{isDetailsOpen ? "Detayı Kapat" : "Detayı Aç"}</span>
+                                  </div>
+                                  {isDetailsOpen && <div className="relative group/rev">
+                                    <button type="button" aria-label="Revizeleri Gör" onClick={() => { setOpenDetailsForId((p) => ({ ...p, [r.id]: true })); setExpandedHistory(expandedHistory === r.id ? null : r.id); }} className={`p-3 rounded-xl transition-all border ${expandedHistory === r.id ? "bg-indigo-600 text-white border-indigo-600 shadow-md" : revisionCount > 0 ? "bg-amber-500/10 border-amber-300 text-amber-600 hover:bg-amber-500 hover:text-white" : "bg-white text-slate-300 hover:text-indigo-600"}`}><HistoryIcon size={20} /></button>
+                                    <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover/rev:opacity-100 transition-opacity">Revizeleri Gör</span>
+                                  </div>}
+                                  {isDetailsOpen && !r.isDeleted && <div className="relative group/edit">
+                                    <button type="button" aria-label="Firmayı Düzenle/Revize Et" onClick={() => startEdit(r)} className="p-3 border rounded-xl transition-all bg-white text-slate-300 hover:text-amber-500"><Edit3 size={20} /></button>
+                                    <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover/edit:opacity-100 transition-opacity">Firmayı Düzenle/Revize Et</span>
+                                  </div>}
+                                  {isDetailsOpen && !r.isDeleted && <div className="relative group/del">
+                                    <button type="button" aria-label="Firmayı Sil" onClick={() => setPendingDeleteId(r.id)} className="p-3 bg-white border text-slate-300 hover:text-rose-500 rounded-xl transition-all"><Trash2 size={20} /></button>
+                                    <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover/del:opacity-100 transition-opacity">Firmayı Sil</span>
+                                  </div>}
+                                  {isDetailsOpen && r.isDeleted && <div className="relative group/res">
+                                    <button type="button" aria-label="Yeniden Ekle" onClick={() => setPendingRestoreId(r.id)} className="p-3 bg-emerald-50 border border-emerald-300 text-emerald-600 hover:bg-emerald-500 hover:text-white rounded-xl transition-all"><PlusCircle size={20} /></button>
+                                    <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover/res:opacity-100 transition-opacity">Yeniden Ekle</span>
+                                  </div>}
+                                  {isDetailsOpen && r.isDeleted && <div className="relative group/pdel">
+                                    <button type="button" aria-label="Kalıcı Olarak Sil" onClick={() => setPendingPermanentDeleteId(r.id)} className="p-3 bg-rose-50 border border-rose-300 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all"><Trash2 size={20} /></button>
+                                    <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded-lg whitespace-nowrap opacity-0 group-hover/pdel:opacity-100 transition-opacity">Kalıcı Olarak Sil</span>
+                                  </div>}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {(activeBoard === "tasarim" ? designFilteredRecords.length : gatedFilteredRecordsCount) > displayLimit && (<button type="button" onClick={() => setDisplayLimit((p) => p + 50)} className="w-full py-4 bg-white border-2 border-dashed border-slate-200 rounded-[2rem] text-slate-400 text-xs font-black uppercase hover:border-indigo-300 hover:text-indigo-500 transition-all flex items-center justify-center gap-2 group"><PlusCircle size={16} className="group-hover:rotate-90 transition-transform" /> Sonraki 50 Kaydı Yükle ({(activeBoard === "tasarim" ? designFilteredRecords.length : gatedFilteredRecordsCount) - displayLimit} Kalan)</button>)}
+                        <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="fixed bottom-6 right-6 p-4 bg-slate-900 text-white rounded-full shadow-2xl hover:scale-110 transition-all z-[60] active:scale-95"><ArrowUpCircle size={24} /></button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <style>{`
+              .app-shell {
+                background:
+                  radial-gradient(1000px 400px at 10% -10%, rgba(99,102,241,0.12), transparent 55%),
+                  radial-gradient(800px 500px at 90% 0%, rgba(239,68,68,0.10), transparent 60%),
+                  linear-gradient(180deg, #f3f6fb 0%, #eef2f7 100%);
+              }
+              .app-shell [class*="text-[8px]"] { font-size: 11px !important; }
+              .app-shell [class*="text-[9px]"] { font-size: 12px !important; }
+              .app-shell [class*="text-[10px]"] { font-size: 13px !important; }
+              .app-shell [class*="text-xs"] { font-size: 13px !important; }
+              .app-shell [class*="rounded-[2.5rem]"] { border-radius: 2rem !important; }
+              .app-shell [class*="rounded-[2rem]"] { border-radius: 1.6rem !important; }
+              .app-shell [class*="rounded-[1.5rem]"] { border-radius: 1.2rem !important; }
+              .app-shell [class*="shadow-xl"],
+              .app-shell [class*="shadow-2xl"] {
+                box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12) !important;
+              }
+              @media (max-width: 1024px) {
+                .app-shell [class*="text-[8px]"] { font-size: 10px !important; }
+                .app-shell [class*="text-[9px]"] { font-size: 11px !important; }
+                .app-shell [class*="text-[10px]"] { font-size: 12px !important; }
+              }
+              @media (max-width: 640px) {
+                .app-shell .fixed.bottom-6.right-6 { bottom: 1rem; right: 1rem; }
+                .app-shell [class*="rounded-[2.5rem]"] { border-radius: 1.2rem !important; }
+                .app-shell [class*="rounded-[2rem]"] { border-radius: 1rem !important; }
+              }
+              .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+              .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+              .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 20px; }
+              .summary-month-scroll {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain;
+              }
+              .animate-in { animation: slideIn 0.3s ease-out forwards; }
+              @keyframes slideIn { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+            `}</style>
+          </div>
+        );
+      };
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
